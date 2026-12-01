@@ -201,13 +201,13 @@ Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2+mc26.3-build1.jar`
-- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2+mc26.3-build1.jar`
-- `build/result/neo_favorite_items-<minecraft>-<loader>-<channel>-<modVersion>-<build>.jar`
+- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.jar`
+- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.jar`
+- `build/result/neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar`
 
-`build_number` and `release_channel` are read-only defaults from `gradle.properties` and may be overridden explicitly, for example `-Pbuild_number=build5 -Prelease_channel=dev`. CI supplies its own build number. Gradle never rewrites `gradle.properties`.
+Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2-build5.jar`.
 
-`build_number` 和 `release_channel` 从 `gradle.properties` 读取默认值，也可显式覆盖，例如 `-Pbuild_number=build5 -Prelease_channel=dev`。CI 提供自己的构建号。Gradle 不会回写 `gradle.properties`。
+发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2-build5.jar` 结尾的文件。
 
 To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 

@@ -24,14 +24,14 @@ Last updated: 2026-09-06
 ## 产物命名
 
 ```text
-neo_favorite_items-<minecraft>-<loader>-<channel>-<modVersion>-<build>.jar
+neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar
 ```
 
-Example: `neo_favorite_items-1.21.1-neoforge-release-0.0.2-build1.jar`.
+A NeoForge release for Minecraft 26.3 produces `neo_favorite_items-26.3-neoforge-release-0.0.2.jar`.
 
-Build number and channel come from CI or explicit Gradle properties. Gradle must not rewrite `gradle.properties`.
+Development builds append the build number supplied by CI or Gradle properties.
 
-构建号和渠道由 CI 或显式 Gradle 参数提供。Gradle 不得回写 `gradle.properties`。
+开发构建的文件名末尾带有 CI 或 Gradle 参数提供的构建号。
 
 ## P0: Release And Porting
 

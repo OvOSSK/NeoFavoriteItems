@@ -6,6 +6,7 @@ plugins {
 
 val buildNumber = providers.gradleProperty("build_number").get()
 val releaseChannel = providers.gradleProperty("release_channel").get()
+val archiveBuildSuffix = if (releaseChannel == "release") "" else "-$buildNumber"
 val minecraftVersion = providers.gradleProperty("minecraft_version").get()
 val loaderArchiveBaseName = providers.gradleProperty("archives_base_name").get()
 val loaders = listOf("fabric", "neoforge")
@@ -47,7 +48,8 @@ subprojects {
         }
 
         tasks.jar {
-            archiveFileName.set("$loaderArchiveBaseName-$minecraftVersion-${project.name}-$releaseChannel-${project.version}-$buildNumber.jar")
+            val fileVersion = project.version.toString().substringBefore('+')
+            archiveFileName.set("$loaderArchiveBaseName-$minecraftVersion-${project.name}-$releaseChannel-$fileVersion$archiveBuildSuffix.jar")
             from(rootProject.file("LICENSE"))
             from(rootProject.file("docs/PORT-NOTICE.txt"))
         }
