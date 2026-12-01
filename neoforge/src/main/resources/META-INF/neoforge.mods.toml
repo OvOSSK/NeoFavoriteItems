@@ -8,11 +8,11 @@ modId="neo_favorite_items"
 version="${version}"
 displayName="Neo Favorite Items"
 authors="Yuyears"
-credits="Minecraft 26.3 port by OvOSSK"
+credits="Minecraft Java Edition 26.3 port by OvOSSK"
 displayURL="https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3"
 displayTest="IGNORE_ALL_VERSION"
 description='''
-A versatile item favorites/lock mod for Minecraft
+Mark player inventory slots as favorites and protect their contents from accidental actions. Community port for Minecraft Java Edition 26.3.
 '''
 
 [[mixins]]

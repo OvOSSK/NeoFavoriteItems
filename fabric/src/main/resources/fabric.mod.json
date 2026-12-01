@@ -3,9 +3,9 @@
   "id": "neo_favorite_items",
   "version": "${version}",
   "name": "Neo Favorite Items",
-  "description": "A versatile item favorites/lock mod for Minecraft",
+  "description": "Mark player inventory slots as favorites and protect their contents from accidental actions. Community port for Minecraft Java Edition 26.3.",
   "authors": ["Yuyears"],
-  "contributors": ["OvOSSK (26.3 port)"],
+  "contributors": ["OvOSSK (Minecraft Java Edition 26.3 port)"],
   "contact": {
     "sources": "https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3"
   },

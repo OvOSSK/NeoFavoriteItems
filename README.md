@@ -1,31 +1,40 @@
 # Neo Favorite Items
 
-Unofficial Minecraft 26.3 port by OvOSSK. Original project by Yuyears and upstream contributors.
+Neo Favorite Items lets players mark inventory slots as favorites. It protects the contents of those slots from accidental actions and displays their status in the inventory and hotbar.
 
-Minecraft 26.3 非官方移植由 OvOSSK 维护，原作及贡献者见上游仓库。
+Neo Favorite Items 支持收藏玩家物品栏中的槽位，保护已收藏槽位中的物品，避免误操作。物品栏和快捷栏会显示收藏状态。
 
-[Upstream / 原仓库](https://github.com/Yuyears/NeoFavoriteItems) · [Port notice / 移植声明](docs/PORT-NOTICE.txt)
+## Compatibility and installation / 兼容性与安装
 
-`Neo Favorite Items` is a multi-loader inventory favorite/lock mod for Minecraft 26.3. It lets players mark their own inventory slots as favorite slots, then uses interaction guards, overlay hints, and persistence to reduce accidental item operations.
+| Item / 项目 | Requirement / 要求 |
+| --- | --- |
+| Game / 游戏 | Minecraft Java Edition 26.3 |
+| Java | 25 |
+| Fabric | Fabric Loader 0.19.5 or later / 及以上 · Fabric API 0.165.2+26.3 or later for 26.3 / 及以上的 26.3 版本 |
+| NeoForge | NeoForge 26.3.0.118 or later for 26.3 / 及以上的 26.3 版本 |
 
-`Neo Favorite Items` 是一个面向 Minecraft 26.3 的多加载器物品栏收藏/锁定模组。玩家可以把自己的物品栏槽位标记为收藏槽位，并通过交互拦截、Overlay 提示和数据持久化减少误操作。
+Place the JAR for your mod loader in the instance's `mods` directory. Press `K` in-game to open the configuration screen.
 
-- Mod ID: `neo_favorite_items`
-- Mod ID：`neo_favorite_items`
-- Package: `mycraft.yuyears.neofavoriteitems`
-- 包名：`mycraft.yuyears.neofavoriteitems`
-- Version: `0.0.2+mc26.3`
-- 版本：`0.0.2+mc26.3`
-- Java: 25
-- Java：25
-- Build system: Gradle 9.7.1, Fabric Loom, ModDevGradle
-- 构建系统：Gradle 9.7.1, Fabric Loom, ModDevGradle
-- Supported loaders: Fabric and NeoForge
-- 支持加载器：Fabric、NeoForge
+将对应加载器的 JAR 文件放入游戏实例的 `mods` 目录。在游戏中按 `K` 打开配置界面。
 
-NeoForge uses 26.3's transactional item transfer API. The dedicated Sophisticated Sorter adapter from upstream targets its older item-handler API and is omitted on NeoForge 26.3.
+## Project information / 项目信息
 
-NeoForge 版使用 26.3 的事务式物品传输接口。上游的 Sophisticated Sorter 专用适配依赖旧接口，NeoForge 26.3 版未启用该适配。
+This is a community port of Neo Favorite Items to Minecraft Java Edition 26.3. Yuyears and the upstream contributors developed the original mod. OvOSSK maintains the 26.3 port.
+
+本项目为 Neo Favorite Items 的 Minecraft Java 版 26.3 社区移植版。原模组由 Yuyears 及上游贡献者开发，26.3 移植版由 OvOSSK 维护。
+
+[Upstream project / 原项目](https://github.com/Yuyears/NeoFavoriteItems) · [Port notice / 移植声明](docs/PORT-NOTICE.txt)
+
+| Item / 项目 | Value / 内容 |
+| --- | --- |
+| Version / 模组版本 | `0.0.2+mc26.3` |
+| Mod ID / 模组 ID | `neo_favorite_items` |
+| Java package / Java 包名 | `mycraft.yuyears.neofavoriteitems` |
+| Build tools / 构建工具 | Gradle 9.7.1, Fabric Loom, ModDevGradle |
+
+Optional integrations require a version of the other mod for Minecraft Java Edition 26.3. The NeoForge integration for Sophisticated Sorter is pending migration to the transactional item transfer API.
+
+可选联动依赖第三方模组提供 Minecraft Java 版 26.3 对应版本。NeoForge 的 Sophisticated Sorter 专用联动有待适配事务式物品传输接口。
 
 ## Feature Overview
 
@@ -222,16 +231,17 @@ The first run generates:
 首次运行后会生成：
 
 ```text
-config/neo-favorite-items-common.toml
-config/neo-favorite-items-client.toml
+config/NFI/server/server-rules.toml
+config/NFI/client/rendering.toml
+config/NFI/client/logic.toml
 ```
 
 Main configuration groups:
 
 主要配置分组：
 
-- `neo-favorite-items-common.toml`: server-authoritative or rule-affecting options. On a server, these values are the source of truth for lock behavior.
-- `neo-favorite-items-common.toml`：服务端权威或影响规则的配置。服务端存在时，这些值是锁定行为的准则。
+- The server reads lock rules from `server-rules.toml`.
+- 服务端从 `server-rules.toml` 读取锁定规则。
 - `general`: empty-slot locking, automatic empty-slot unlock, whether items may enter locked empty slots
 - `general`：空槽锁定、空槽自动解锁、是否允许物品进入锁定空槽
   - `autoUnlockEmptySlots=true` prevents empty slots from keeping favorite locks; `lockEmptySlots` only allows empty-slot locks when automatic empty unlock is disabled.
@@ -248,8 +258,8 @@ Main configuration groups:
 - `deathBehavior`：是否在 `keepInventory=false` 时仍让锁定槽内容随死亡重生保留
 - `debug`: diagnostic logging switch
 - `debug`：诊断日志开关
-- `neo-favorite-items-client.toml`: client-preferred presentation and feedback options.
-- `neo-favorite-items-client.toml`：客户端优先生效的显示和反馈配置。
+- The client reads overlay settings from `rendering.toml` and feedback and interface settings from `logic.toml`.
+- 客户端从 `rendering.toml` 读取覆盖层设置，从 `logic.toml` 读取反馈和界面设置。
 - `overlay`: overlay style, color, opacity, and foreground rendering switches
 - `overlay`：Overlay 样式、颜色、透明度和前景渲染开关
 - `feedback`: text and sound feedback settings
@@ -259,9 +269,9 @@ When the config file is missing, the mod generates a complete default file. When
 
 当配置文件不存在时，模组会生成完整默认配置。若已有配置存在格式错误、未知配置项、非法值或缺失项，能读取的值会先保留，随后用这些值加上未读取项的默认值重新生成配置文件。
 
-Existing single-file `config/neo-favorite-items.toml` configs are read once as a migration source, split into the new common/client files, and then removed after the migration succeeds.
+Existing single-file `config/neo-favorite-items.toml` configs are read once as a migration source, split into the server and client configuration files, and then removed after the migration succeeds.
 
-已有的单文件 `config/neo-favorite-items.toml` 会作为迁移来源读取一次，拆分写入新的 common/client 文件；迁移成功后会删除旧文件。
+已有的单文件 `config/neo-favorite-items.toml` 会作为迁移来源读取一次，拆分写入服务端和客户端配置文件；迁移成功后会删除旧文件。
 
 Key bindings are managed through Minecraft Controls and are not written to the mod config file.
 
@@ -284,6 +294,6 @@ Key bindings are managed through Minecraft Controls and are not written to the m
 
 ## 许可证
 
-GNU General Public License v3.0
+Neo Favorite Items and the port modifications are distributed under the GNU General Public License, version 3. See the [license text](LICENSE) and the [port notice](docs/PORT-NOTICE.txt).
 
-GNU 通用公共许可证第 3 版（GPL-3.0）
+Neo Favorite Items 及本移植版的修改均依照 GNU 通用公共许可证第 3 版分发。详见[许可证正文](LICENSE)和[移植声明](docs/PORT-NOTICE.txt)。

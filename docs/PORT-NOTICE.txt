@@ -1,14 +1,26 @@
-Neo Favorite Items — Minecraft 26.3 port
+Neo Favorite Items
+Minecraft Java Edition 26.3 community port / Minecraft Java 版 26.3 社区移植版
 
-Original project and author: Neo Favorite Items by Yuyears and upstream contributors
-Original source: https://github.com/Yuyears/NeoFavoriteItems
-Upstream revision: c85f765709572da06fb8296d3dbf7b8b81532bb5
-Port and maintenance: OvOSSK
-Port source: https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3
-Modification date: 2026-12-01
+The original mod was developed by Yuyears and the upstream contributors.
+原模组由 Yuyears 及上游贡献者开发。
 
-This work is an unofficial Minecraft 26.3 port. It modifies the build,
-loader adapters, and Minecraft integration of the upstream project.
-The upstream authors retain their original attribution. The port and its
-modifications are distributed under the GNU General Public License v3.0.
-See the accompanying LICENSE and the port source above for corresponding source.
+Upstream project / 原项目
+https://github.com/Yuyears/NeoFavoriteItems
+Upstream revision / 上游提交
+c85f765709572da06fb8296d3dbf7b8b81532bb5
+
+OvOSSK modified the project on 2026-12-01 for compatibility with
+Minecraft Java Edition 26.3 on Fabric and NeoForge. The changes cover
+the build, loader adapters, and Minecraft integration.
+OvOSSK 于 2026-12-01 完成面向 Minecraft Java 版 26.3 的移植，适配
+Fabric 和 NeoForge。修改涉及构建系统、加载器适配及游戏接口。
+
+The original attribution and license are retained. The port modifications
+are distributed under the GNU General Public License, version 3.
+本移植版保留原作者署名及许可证，移植修改按 GNU 通用公共许可证第 3 版分发。
+
+License text / 许可证正文
+LICENSE
+
+Corresponding source and build scripts / 对应源代码与构建脚本
+https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3
