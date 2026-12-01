@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.fabric.mixin.compat;
 
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -44,6 +45,10 @@ public class FabricCompatMixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.endsWith("HotbarSwapperCompatMixin")) {
             return isClassPresent(HOTBAR_SWAPPER_HANDLER_CLASS);
+        }
+        if (mixinClassName.endsWith("QuickCraftSortCompatMixin")
+            || mixinClassName.endsWith("QuickCraftCrossBoxSortCompatMixin")) {
+            return FabricLoader.getInstance().isModLoaded("quickcraft");
         }
         if (mixinClassName.endsWith("WcwtStorageMenuCompatMixin")) {
             return isClassPresent("com.lhy.wcwt.pull.WcwtTerminalPullService");

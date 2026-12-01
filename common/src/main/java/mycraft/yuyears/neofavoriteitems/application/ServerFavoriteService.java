@@ -520,7 +520,7 @@ public final class ServerFavoriteService {
     }
 
     public static boolean shouldCancelMenuClick(AbstractContainerMenu menu, Player player, int slotId, int button, ContainerInput clickType) {
-        if (player == null || slotId < 0 || slotId >= menu.slots.size()) {
+        if (player == null || player.level().isClientSide() || slotId < 0 || slotId >= menu.slots.size()) {
             return false;
         }
         if (isInventoryGuardBypassed(player)) {

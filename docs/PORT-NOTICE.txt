@@ -20,6 +20,11 @@ on 2026-12-01 for the 0.0.2.1 release of the 26.3 port.
 OvOSSK 于 2026-12-01 修复锁定槽交换及各类操作的保护规则，随
 26.3 移植版 0.0.2.1 发布。
 
+OvOSSK added QuickCraft sorting compatibility for Fabric on 2026-12-02
+for the 0.0.2.2 release of the 26.3 port.
+OvOSSK 于 2026-12-02 加入 Fabric 版 QuickCraft 整理联动，随
+26.3 移植版 0.0.2.2 发布。
+
 The original attribution and license are retained. The port modifications
 are distributed under the GNU General Public License, version 3.
 本移植版保留原作者署名及许可证，移植修改按 GNU 通用公共许可证第 3 版分发。
@@ -28,4 +33,4 @@ License text / 许可证正文
 LICENSE
 
 Corresponding source and build scripts / 对应源代码与构建脚本
-https://github.com/OvOSSK/NeoFavoriteItems/tree/v26.3-0.0.2.1
+https://github.com/OvOSSK/NeoFavoriteItems/tree/v26.3-0.0.2.2

@@ -16,7 +16,9 @@
   ],
   "client": [
     "HotbarSwapperCompatMixin",
-    "MouseTweaksMainCompatMixin"
+    "MouseTweaksMainCompatMixin",
+    "QuickCraftSortCompatMixin",
+    "QuickCraftCrossBoxSortCompatMixin"
   ],
   "server": [],
   "injectors": {

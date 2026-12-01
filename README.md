@@ -27,7 +27,7 @@ This is a community port of Neo Favorite Items to Minecraft Java Edition 26.3. Y
 
 | Item / 项目 | Value / 内容 |
 | --- | --- |
-| Version / 模组版本 | `0.0.2.1+mc26.3` |
+| Version / 模组版本 | `0.0.2.2+mc26.3` |
 | Mod ID / 模组 ID | `neo_favorite_items` |
 | Java package / Java 包名 | `mycraft.yuyears.neofavoriteitems` |
 | Build tools / 构建工具 | Gradle 9.7.1, Fabric Loom, ModDevGradle |
@@ -84,6 +84,8 @@ Optional integrations require a version of the other mod for Minecraft Java Edit
 - 安装 AE2 时，AE2 终端的 `MOVE_REGION` 会通过 AE2 公共菜单抽象层处理，覆盖空格+左键转移，而不需要逐个终端界面适配。
 - Inventory sorting compatibility uses each sorter mod's own locked-slot concept when available: Quark and Inventory Tweaks ReFoxed receive favorite player-inventory slots as sorting-locked slots so sorting skips them instead of clearing or reordering them.
 - 整理模组兼容会优先复用整理模组自身的锁槽概念：Quark 与 Inventory Tweaks ReFoxed 会在排序前收到已收藏玩家背包槽作为排序锁槽，使排序跳过这些槽位，而不是清空或重排它们。
+- On Fabric, QuickCraft skips favorite inventory slots when choosing sort targets, temporary hotbar slots, and slots for putting away the carried stack.
+- 在 Fabric 上，QuickCraft 整理时会保留收藏槽原位，也会在选择快捷栏缓冲槽和光标物品回填位置时跳过收藏槽。
 - Better Experience fast storage on NeoForge skips only locked player-inventory source stacks, leaving its nearby-container and target insertion logic unchanged.
 - NeoForge 上的 Better Experience 一键存储只跳过已锁玩家背包来源 stack，附近容器搜索和目标放入逻辑保持该模组原样。
 - NeoForge Quark hotbar changer swaps are handled separately from sorting: when Quark's `Z` hotbar switch exchanges hotbar slots with main-inventory rows, the item exchange bypasses the generic lock guard and the favorite state moves with the exchanged stack.
@@ -201,13 +203,13 @@ Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.1.jar`
-- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.1.jar`
+- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.2.jar`
+- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.2.jar`
 - `build/result/neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar`
 
-Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.1-build5.jar`.
+Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.2-build5.jar`.
 
-发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.1-build5.jar` 结尾的文件。
+发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.2-build5.jar` 结尾的文件。
 
 To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 
