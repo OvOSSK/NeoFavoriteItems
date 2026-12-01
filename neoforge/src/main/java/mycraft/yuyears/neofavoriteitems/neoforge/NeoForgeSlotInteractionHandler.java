@@ -73,7 +73,7 @@ public final class NeoForgeSlotInteractionHandler {
             return true;
         }
 
-        var decision = InteractionGuardService.getInstance().evaluate(
+        var decision = InteractionGuardService.getInstance().evaluateMenuSource(
             inventoryIndex,
             toInteractionType(clickType),
             NeoFavoriteItemsNeoForge.isBypassKeyHeld(),

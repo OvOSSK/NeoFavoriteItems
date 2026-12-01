@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "neo_favorite_items_gametest",
+  "version": "1.0.0",
+  "entrypoints": {
+    "fabric-gametest": [
+      "mycraft.yuyears.neofavoriteitems.fabric.LockedSlotInteractionGameTest"
+    ]
+  },
+  "depends": {
+    "neo_favorite_items": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

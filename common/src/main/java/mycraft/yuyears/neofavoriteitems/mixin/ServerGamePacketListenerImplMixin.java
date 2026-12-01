@@ -1,10 +1,15 @@
 package mycraft.yuyears.neofavoriteitems.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mycraft.yuyears.neofavoriteitems.application.ServerFavoriteService;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,10 +32,24 @@ public abstract class ServerGamePacketListenerImplMixin {
         }
     }
 
-    @Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"), cancellable = true)
+    @Inject(
+        method = "handleSetCreativeModeSlot",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"),
+        cancellable = true
+    )
     private void neoFavoriteItems$guardCreativeSlotSet(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
         if (ServerFavoriteService.shouldCancelCreativeSlotSet(player, packet.slotNum(), packet.itemStack())) {
             ci.cancel();
         }
+    }
+
+    @WrapOperation(
+        method = "handleSetCreativeModeSlot",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;setByPlayer(Lnet/minecraft/world/item/ItemStack;)V")
+    )
+    private void neoFavoriteItems$writeCreativeSlot(Slot slot, ItemStack stack, Operation<Void> original) {
+        ServerFavoriteService.runMenuClick(
+            player.inventoryMenu, player, slot.index, 0, ContainerInput.PICKUP, () -> original.call(slot, stack)
+        );
     }
 }

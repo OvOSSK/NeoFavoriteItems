@@ -27,7 +27,7 @@ This is a community port of Neo Favorite Items to Minecraft Java Edition 26.3. Y
 
 | Item / 项目 | Value / 内容 |
 | --- | --- |
-| Version / 模组版本 | `0.0.2+mc26.3` |
+| Version / 模组版本 | `0.0.2.1+mc26.3` |
 | Mod ID / 模组 ID | `neo_favorite_items` |
 | Java package / Java 包名 | `mycraft.yuyears.neofavoriteitems` |
 | Build tools / 构建工具 | Gradle 9.7.1, Fabric Loom, ModDevGradle |
@@ -201,13 +201,13 @@ Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.jar`
-- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.jar`
+- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.1.jar`
+- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.1.jar`
 - `build/result/neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar`
 
-Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2-build5.jar`.
+Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.1-build5.jar`.
 
-发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2-build5.jar` 结尾的文件。
+发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.1-build5.jar` 结尾的文件。
 
 To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 

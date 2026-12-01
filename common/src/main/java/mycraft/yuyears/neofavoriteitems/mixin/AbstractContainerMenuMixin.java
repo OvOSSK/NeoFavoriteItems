@@ -1,5 +1,7 @@
 package mycraft.yuyears.neofavoriteitems.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mycraft.yuyears.neofavoriteitems.application.ServerFavoriteService;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -34,6 +36,19 @@ public abstract class AbstractContainerMenuMixin {
     @Inject(method = "clicked", at = @At("RETURN"))
     private void neoFavoriteItems$finishAuthorizedInstantSwapClick(int slotId, int button, ContainerInput clickType, Player player, CallbackInfo ci) {
         ServerFavoriteService.finishAuthorizedInstantSwapClick(player);
+    }
+
+    @WrapOperation(
+        method = "clicked",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;doClick(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"
+        )
+    )
+    private void neoFavoriteItems$runMenuClick(
+        AbstractContainerMenu menu, int slotId, int button, ContainerInput input, Player player, Operation<Void> original
+    ) {
+        ServerFavoriteService.runMenuClick(menu, player, slotId, button, input, () -> original.call(menu, slotId, button, input, player));
     }
 
     @Redirect(

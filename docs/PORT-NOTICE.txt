@@ -15,6 +15,11 @@ the build, loader adapters, and Minecraft integration.
 OvOSSK 于 2026-12-01 完成面向 Minecraft Java 版 26.3 的移植，适配
 Fabric 和 NeoForge。修改涉及构建系统、加载器适配及游戏接口。
 
+OvOSSK fixed direct exchanges and action-specific locked-slot protection
+on 2026-12-01 for the 0.0.2.1 release of the 26.3 port.
+OvOSSK 于 2026-12-01 修复锁定槽交换及各类操作的保护规则，随
+26.3 移植版 0.0.2.1 发布。
+
 The original attribution and license are retained. The port modifications
 are distributed under the GNU General Public License, version 3.
 本移植版保留原作者署名及许可证，移植修改按 GNU 通用公共许可证第 3 版分发。
@@ -23,4 +28,4 @@ License text / 许可证正文
 LICENSE
 
 Corresponding source and build scripts / 对应源代码与构建脚本
-https://github.com/OvOSSK/NeoFavoriteItems/tree/26.3-dev
+https://github.com/OvOSSK/NeoFavoriteItems/tree/v26.3-0.0.2.1

@@ -1,5 +1,8 @@
 package mycraft.yuyears.neofavoriteitems.application;
 
+import mycraft.yuyears.neofavoriteitems.domain.InteractionType;
+import net.minecraft.world.entity.player.Inventory;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -7,8 +10,34 @@ import java.util.UUID;
 final class ScopedPlayerOperationService {
     private static final ThreadLocal<Map<UUID, Integer>> inventoryGuardBypassPlayers = ThreadLocal.withInitial(HashMap::new);
     private static final ThreadLocal<Map<UUID, Integer>> deathDropPreservationPlayers = ThreadLocal.withInitial(HashMap::new);
+    private static final ThreadLocal<MenuInteraction> menuInteraction = new ThreadLocal<>();
 
     private ScopedPlayerOperationService() {}
+
+    static void runMenuInteraction(MenuInteraction interaction, Runnable action) {
+        MenuInteraction previous = menuInteraction.get();
+        menuInteraction.set(interaction);
+        try {
+            action.run();
+        } finally {
+            if (previous == null) {
+                menuInteraction.remove();
+            } else {
+                menuInteraction.set(previous);
+            }
+        }
+    }
+
+    static InteractionType menuInteractionType(Inventory inventory, int index, InteractionType fallback) {
+        MenuInteraction interaction = menuInteraction.get();
+        if (interaction != null && interaction.inventory() == inventory
+            && (interaction.allSlots() || interaction.clickedIndex() == index || interaction.swapIndex() == index)) {
+            return interaction.type();
+        }
+        return fallback;
+    }
+
+    record MenuInteraction(Inventory inventory, InteractionType type, boolean allSlots, int clickedIndex, int swapIndex) {}
 
     static void beginInventoryGuardBypass(UUID playerId) {
         begin(inventoryGuardBypassPlayers, playerId);

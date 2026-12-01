@@ -553,7 +553,9 @@ public final class ServerFavoriteService {
             return rejectAndRequestCorrectionSync(player);
         }
 
-        var decision = evaluateExistingItem(player, inventoryIndex, toInteractionType(clickType), slot.hasItem());
+        var decision = InteractionGuardService.getInstance().evaluateMenuSource(
+            inventoryIndex, toInteractionType(clickType), isBypassKeyHeld(player), slot.hasItem()
+        );
         if (decision.denied()) {
             DebugLogger.debug(
                 "Server canceled menu click: player={} inventoryIndex={} slotId={} clickType={} button={}",
@@ -566,6 +568,36 @@ public final class ServerFavoriteService {
             return rejectAndRequestCorrectionSync(player);
         }
         return false;
+    }
+
+    public static void runMenuClick(AbstractContainerMenu menu, Player player, int slotId, int button, ContainerInput input, Runnable action) {
+        if (player == null || player.level().isClientSide()) {
+            action.run();
+            return;
+        }
+
+        ScopedPlayerOperationService.MenuInteraction interaction = null;
+        if (input == ContainerInput.QUICK_MOVE || input == ContainerInput.QUICK_CRAFT || input == ContainerInput.PICKUP_ALL) {
+            interaction = new ScopedPlayerOperationService.MenuInteraction(
+                player.getInventory(), toInteractionType(input), true, -1, -1
+            );
+        } else if (slotId >= 0 && slotId < menu.slots.size()
+            && (input == ContainerInput.PICKUP || input == ContainerInput.SWAP || input == ContainerInput.THROW)) {
+            int clickedIndex = resolvePlayerInventoryIndex(menu.getSlot(slotId), player);
+            int swapIndex = input == ContainerInput.SWAP ? swapButtonToInventoryIndex(button) : -1;
+            interaction = new ScopedPlayerOperationService.MenuInteraction(
+                player.getInventory(), toInteractionType(input), false, clickedIndex, swapIndex
+            );
+        }
+        // Menu operations must use the same rule for source checks and the slot writes that follow.
+        ScopedPlayerOperationService.runMenuInteraction(interaction, action);
+    }
+
+    public static void runSelectedSlotDrop(ServerPlayer player, Runnable action) {
+        Inventory inventory = player.getInventory();
+        ScopedPlayerOperationService.runMenuInteraction(new ScopedPlayerOperationService.MenuInteraction(
+            inventory, InteractionType.DROP, false, inventory.getSelectedSlot(), -1
+        ), action);
     }
 
     public static boolean shouldCancelOffhandSwap(Player player) {
@@ -610,7 +642,7 @@ public final class ServerFavoriteService {
         int inventoryIndex = resolvePlayerInventoryIndex(slot, player);
         var decision = InteractionGuardService.getInstance().evaluate(
             inventoryIndex,
-            InteractionType.CLICK,
+            ScopedPlayerOperationService.menuInteractionType(player.getInventory(), inventoryIndex, InteractionType.CLICK),
             isBypassKeyHeld(player),
             slot.hasItem()
         );
@@ -627,7 +659,7 @@ public final class ServerFavoriteService {
     }
 
     public static boolean shouldPreventSlotPlace(Slot slot, Player player, ItemStack incomingStack) {
-        if (!isServerPlayerInventorySlot(slot, player)) {
+        if (!isServerPlayerInventorySlot(slot, player) || incomingStack == null || incomingStack.isEmpty()) {
             return false;
         }
         if (isInventoryGuardBypassed(player)) {
@@ -636,12 +668,8 @@ public final class ServerFavoriteService {
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
         int inventoryIndex = resolvePlayerInventoryIndex(slot, player);
-        var decision = InteractionGuardService.getInstance().evaluateIncomingItem(
-            inventoryIndex,
-            InteractionType.CLICK,
-            isBypassKeyHeld(player),
-            incomingStack != null && !incomingStack.isEmpty()
-        );
+        InteractionType interaction = ScopedPlayerOperationService.menuInteractionType(player.getInventory(), inventoryIndex, InteractionType.CLICK);
+        var decision = evaluateInventoryInsertion(player, inventoryIndex, interaction, slot.hasItem());
         if (decision.denied()) {
             DebugLogger.debug(
                 "Server prevented slot place: player={} inventoryIndex={} reason={}",
@@ -666,7 +694,7 @@ public final class ServerFavoriteService {
         FavoritesManager.getInstance().setPlayer(player.getUUID());
         var decision = InteractionGuardService.getInstance().evaluate(
             inventoryIndex,
-            InteractionType.QUICK_MOVE,
+            ScopedPlayerOperationService.menuInteractionType(inventory, inventoryIndex, InteractionType.QUICK_MOVE),
             isBypassKeyHeld(player),
             !inventory.getItem(inventoryIndex).isEmpty()
         );
@@ -698,19 +726,15 @@ public final class ServerFavoriteService {
         }
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
+        InteractionType interaction = ScopedPlayerOperationService.menuInteractionType(inventory, inventoryIndex, InteractionType.QUICK_MOVE);
         var decision = newStack.isEmpty()
             ? InteractionGuardService.getInstance().evaluate(
                 inventoryIndex,
-                InteractionType.QUICK_MOVE,
+                interaction,
                 isBypassKeyHeld(player),
                 !currentStack.isEmpty()
             )
-            : InteractionGuardService.getInstance().evaluateIncomingItem(
-                inventoryIndex,
-                InteractionType.QUICK_MOVE,
-                isBypassKeyHeld(player),
-                true
-            );
+            : evaluateInventoryInsertion(player, inventoryIndex, interaction, !currentStack.isEmpty());
         if (decision.denied()) {
             DebugLogger.debug(
                 "Server prevented inventory set: player={} inventoryIndex={} reason={} currentEmpty={} newEmpty={}",
@@ -731,7 +755,8 @@ public final class ServerFavoriteService {
         }
 
         Player player = inventory.player;
-        if (isInventoryGuardBypassed(player)) {
+        if (isInventoryGuardBypassed(player)
+            || ScopedPlayerOperationService.menuInteractionType(inventory, inventoryIndex, InteractionType.QUICK_MOVE) != InteractionType.QUICK_MOVE) {
             return false;
         }
 
@@ -741,12 +766,7 @@ public final class ServerFavoriteService {
         }
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
-        InteractionDecision decision = InteractionGuardService.getInstance().evaluateIncomingItem(
-            inventoryIndex,
-            InteractionType.QUICK_MOVE,
-            isBypassKeyHeld(player),
-            true
-        );
+        InteractionDecision decision = evaluateInventoryInsertion(player, inventoryIndex, InteractionType.QUICK_MOVE, false);
         return decision.denied()
             && tryRerouteDeniedIncomingStack(inventory, inventoryIndex, currentStack, incomingStack, decision);
     }
@@ -769,12 +789,7 @@ public final class ServerFavoriteService {
         }
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
-        InteractionDecision decision = InteractionGuardService.getInstance().evaluateIncomingItem(
-            inventory.getSelectedSlot(),
-            InteractionType.QUICK_MOVE,
-            isBypassKeyHeld(player),
-            true
-        );
+        InteractionDecision decision = evaluateInventoryInsertion(player, inventory.getSelectedSlot(), InteractionType.QUICK_MOVE, false);
         return decision.denied()
             && tryRerouteDeniedIncomingStack(inventory, inventory.getSelectedSlot(), currentStack, incomingStack, decision);
     }
@@ -1221,6 +1236,12 @@ public final class ServerFavoriteService {
         );
     }
 
+    private static InteractionDecision evaluateInventoryInsertion(Player player, int inventoryIndex, InteractionType type, boolean targetHasItem) {
+        return targetHasItem
+            ? evaluateIncomingItem(player, inventoryIndex, type, true)
+            : evaluateExistingItem(player, inventoryIndex, type, false);
+    }
+
     private static boolean shouldCancelSwap(Player player, int clickedInventoryIndex, int button, boolean clickedHasItem) {
         int partnerInventoryIndex = swapButtonToInventoryIndex(button);
         if (!SlotMappingService.isPlayerInventoryIndex(partnerInventoryIndex) || partnerInventoryIndex == clickedInventoryIndex) {
@@ -1255,7 +1276,10 @@ public final class ServerFavoriteService {
         }
         int targetInventoryIndex = equipmentInventoryIndexFor(sourceStack);
         return targetInventoryIndex >= 0
-            && evaluateIncomingItem(player, targetInventoryIndex, InteractionType.QUICK_MOVE, true).denied();
+            && evaluateInventoryInsertion(
+                player, targetInventoryIndex, InteractionType.QUICK_MOVE,
+                !player.getInventory().getItem(targetInventoryIndex).isEmpty()
+            ).denied();
     }
 
     private static int equipmentInventoryIndexFor(ItemStack stack) {

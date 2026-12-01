@@ -48,6 +48,14 @@ public class InteractionGuardService {
             .orElseGet(InteractionDecision::allow);
     }
 
+    public InteractionDecision evaluateMenuSource(int slot, InteractionType type, boolean holdingBypassKey, boolean hasItem) {
+        InteractionDecision decision = evaluate(slot, type, holdingBypassKey, hasItem);
+        if (!decision.denied() && type == InteractionType.QUICK_MOVE) {
+            return evaluate(slot, InteractionType.SHIFT_CLICK, holdingBypassKey, hasItem);
+        }
+        return decision;
+    }
+
     public InteractionDecision evaluate(LogicalSlotIndex slot, InteractionType interactionType, boolean holdingBypassKey) {
         return evaluate(slot, interactionType, holdingBypassKey, true);
     }
@@ -114,9 +122,7 @@ public class InteractionGuardService {
         boolean holdingBypassKey
     ) {
         return evaluate(firstSlot, InteractionType.SWAP, holdingBypassKey, firstHasItem).denied()
-            || evaluateIncomingItem(firstSlot, InteractionType.SWAP, holdingBypassKey, secondHasItem).denied()
-            || evaluate(secondSlot, InteractionType.SWAP, holdingBypassKey, secondHasItem).denied()
-            || evaluateIncomingItem(secondSlot, InteractionType.SWAP, holdingBypassKey, firstHasItem).denied();
+            || evaluate(secondSlot, InteractionType.SWAP, holdingBypassKey, secondHasItem).denied();
     }
 
     private boolean shouldBlockByConfig(NeoFavoriteItemsConfig config, InteractionType interactionType) {

@@ -71,7 +71,7 @@ public final class FabricSlotInteractionHandler {
             return true;
         }
 
-        var decision = InteractionGuardService.getInstance().evaluate(
+        var decision = InteractionGuardService.getInstance().evaluateMenuSource(
             inventoryIndex,
             toInteractionType(clickType),
             NeoFavoriteItemsFabricClient.isBypassKeyHeld(),
