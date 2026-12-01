@@ -178,7 +178,7 @@ public final class NeoForgeLockOperationStateMachine {
     }
 
     private AbstractContainerScreen<?> currentContainerScreen() {
-        return Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen ? screen : null;
+        return Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen ? screen : null;
     }
 
     private Slot findVanillaPlayerSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
@@ -202,7 +202,7 @@ public final class NeoForgeLockOperationStateMachine {
 
     private Slot invokeScreenFindSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         try {
-            Method method = findMethod(screen.getClass(), "findSlot", double.class, double.class);
+            Method method = findMethod(screen.getClass(), "getHoveredSlot", double.class, double.class);
             if (method == null) {
                 return null;
             }
@@ -258,8 +258,8 @@ public final class NeoForgeLockOperationStateMachine {
     }
 
     private boolean isPointInSlot(AbstractContainerScreen<?> screen, Slot slot, double mouseX, double mouseY) {
-        int left = screen.getGuiLeft();
-        int top = screen.getGuiTop();
+        int left = screen.getLeftPos();
+        int top = screen.getTopPos();
         int slotLeft = left + slot.x;
         int slotTop = top + slot.y;
         return mouseX >= slotLeft

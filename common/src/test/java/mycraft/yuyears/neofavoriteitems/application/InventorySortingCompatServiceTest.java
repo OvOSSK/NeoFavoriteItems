@@ -93,9 +93,9 @@ class InventorySortingCompatServiceTest {
     void lockOperationFallbackDuplicateOnlyMatchesQuickMoveThenPickupOnSameSlot() {
         Object slot = new Object();
 
-        assertTrue(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ClickType.QUICK_MOVE, net.minecraft.world.inventory.ClickType.PICKUP));
-        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, new Object(), net.minecraft.world.inventory.ClickType.QUICK_MOVE, net.minecraft.world.inventory.ClickType.PICKUP));
-        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ClickType.PICKUP, net.minecraft.world.inventory.ClickType.PICKUP));
-        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ClickType.QUICK_MOVE, net.minecraft.world.inventory.ClickType.QUICK_MOVE));
+        assertTrue(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, net.minecraft.world.inventory.ContainerInput.PICKUP));
+        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, new Object(), net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, net.minecraft.world.inventory.ContainerInput.PICKUP));
+        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ContainerInput.PICKUP, net.minecraft.world.inventory.ContainerInput.PICKUP));
+        assertFalse(InventorySortingCompatService.isLockOperationFallbackDuplicate(slot, slot, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE));
     }
 }

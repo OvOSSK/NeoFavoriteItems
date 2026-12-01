@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.fabric;
 
+import mycraft.yuyears.neofavoriteitems.client.FavoriteKeys;
 import com.mojang.blaze3d.platform.InputConstants;
 import mycraft.yuyears.neofavoriteitems.ConfigManager;
 import mycraft.yuyears.neofavoriteitems.client.NeoFavoriteItemsConfigScreen;
@@ -12,12 +13,11 @@ import mycraft.yuyears.neofavoriteitems.PlatformFavoriteSupport;
 import mycraft.yuyears.neofavoriteitems.fabric.render.FabricOverlayRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
     private static KeyMapping lockOperationKey;
@@ -47,7 +47,7 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
         if (key == null || key == InputConstants.UNKNOWN) {
             return false;
         }
-        if (key.getType() != InputConstants.Type.KEYSYM) {
+        if (key.getType() != InputConstants.Type.KEYBOARD) {
             return keyMapping.isDown();
         }
 
@@ -55,7 +55,7 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
         if (client == null || client.getWindow() == null) {
             return false;
         }
-        return InputConstants.isKeyDown(client.getWindow().getWindow(), key.getValue());
+        return InputConstants.isKeyDown(key.getValue());
     }
 
     public static void logKeyStatesIfChanged() {
@@ -94,21 +94,21 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
     }
 
     private void registerKeybindings() {
-        lockOperationKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        lockOperationKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             NeoFavoriteItemsConstants.LOCK_OPERATION_KEY_ID,
             NeoFavoriteItemsConstants.DEFAULT_LOCK_OPERATION_KEY_CODE,
-            NeoFavoriteItemsConstants.KEY_CATEGORY
+            FavoriteKeys.CATEGORY
         ));
 
-        bypassLockKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        bypassLockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             NeoFavoriteItemsConstants.BYPASS_LOCK_KEY_ID,
             NeoFavoriteItemsConstants.DEFAULT_BYPASS_LOCK_KEY_CODE,
-            NeoFavoriteItemsConstants.KEY_CATEGORY
+            FavoriteKeys.CATEGORY
         ));
-        configUiKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        configUiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             NeoFavoriteItemsConstants.CONFIG_UI_KEY_ID,
             NeoFavoriteItemsConstants.DEFAULT_CONFIG_UI_KEY_CODE,
-            NeoFavoriteItemsConstants.KEY_CATEGORY
+            FavoriteKeys.CATEGORY
         ));
         DebugLogger.debug("Registered Fabric keybindings: lockOperation default=LEFT_ALT, bypass default=LEFT_CONTROL");
     }

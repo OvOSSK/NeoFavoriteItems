@@ -9,7 +9,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /** Lazily creates color-transformed textures; no per-frame pixel work. */
@@ -18,22 +18,22 @@ public final class TintedTextureRegistry {
     private static final int TINT_LUT_SIZE = 256;
     private static final int GAMUT_SEARCH_STEPS = 7;
     private static final double[] LINEAR_SRGB = createLinearSrgbLut();
-    private final Map<Key, ResourceLocation> textures = new LinkedHashMap<>(16, 0.75f, true);
-    private final Set<ResourceLocation> generatedTextures = new HashSet<>();
+    private final Map<Key, Identifier> textures = new LinkedHashMap<>(16, 0.75f, true);
+    private final Set<Identifier> generatedTextures = new HashSet<>();
     private ResourceManager resourceManager;
 
-    public ResourceLocation resolve(ResourceLocation source, int color) {
+    public Identifier resolve(Identifier source, int color) {
         return resolve(source, color, OverlayColorMode.TINT);
     }
 
-    public ResourceLocation resolve(ResourceLocation source, int color, OverlayColorMode mode) {
+    public Identifier resolve(Identifier source, int color, OverlayColorMode mode) {
         ResourceManager current = Minecraft.getInstance().getResourceManager();
         if (current != resourceManager) {
             clear();
             resourceManager = current;
         }
         Key key = new Key(source, color & 0x00FFFFFF, mode == null ? OverlayColorMode.TINT : mode);
-        ResourceLocation texture = textures.get(key);
+        Identifier texture = textures.get(key);
         if (texture == null) {
             texture = create(key);
             textures.put(key, texture);
@@ -50,7 +50,7 @@ public final class TintedTextureRegistry {
         resourceManager = null;
     }
 
-    private ResourceLocation create(Key key) {
+    private Identifier create(Key key) {
         NativeImage customSource = null;
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(key.source);
@@ -71,14 +71,13 @@ public final class TintedTextureRegistry {
                 int[] tintLut = key.mode == OverlayColorMode.TINT ? createTintLut(key.rgb) : null;
                 for (int y = 0; y < source.getHeight(); y++) {
                     for (int x = 0; x < source.getWidth(); x++) {
-                        int pixel = source.getPixelRGBA(x, y);
-                        tinted.setPixelRGBA(x, y, transformPixel(pixel, key.rgb, key.mode, tintLut));
+                        int pixel = Integer.reverseBytes(Integer.rotateLeft(source.getPixel(x, y), 8));
+                        tinted.setPixelABGR(x, y, transformPixel(pixel, key.rgb, key.mode, tintLut));
                     }
                 }
-                ResourceLocation generated = Minecraft.getInstance().getTextureManager().register(
-                    "nfi_tint_" + Integer.toUnsignedString(key.hashCode(), 36),
-                    new DynamicTexture(tinted)
-                );
+                Identifier generated = Identifier.fromNamespaceAndPath("neo_favorite_items",
+                    "dynamic/tint/" + Integer.toUnsignedString(key.hashCode(), 36));
+                Minecraft.getInstance().getTextureManager().register(generated, new DynamicTexture(generated::toString, tinted));
                 generatedTextures.add(generated);
                 return generated;
             }
@@ -92,7 +91,7 @@ public final class TintedTextureRegistry {
     private void evictOldest() {
         if (textures.size() <= MAX_CACHED_TEXTURES) return;
         var iterator = textures.entrySet().iterator();
-        ResourceLocation texture = iterator.next().getValue();
+        Identifier texture = iterator.next().getValue();
         iterator.remove();
         if (generatedTextures.remove(texture)) {
             Minecraft.getInstance().getTextureManager().release(texture);
@@ -226,5 +225,5 @@ public final class TintedTextureRegistry {
         return (int) Math.round(srgb * 255.0);
     }
 
-    private record Key(ResourceLocation source, int rgb, OverlayColorMode mode) {}
+    private record Key(Identifier source, int rgb, OverlayColorMode mode) {}
 }

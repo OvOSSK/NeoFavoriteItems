@@ -1,5 +1,7 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import org.lwjgl.sdl.SDLMouse;
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -9,7 +11,7 @@ import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvas;
 import mycraft.yuyears.neofavoriteitems.client.ui.binding.NfiValueBinding;
 import mycraft.yuyears.neofavoriteitems.client.ui.layout.NfiWidgetGroup;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
@@ -97,20 +99,23 @@ public final class NfiSearchDropdown<T> {
         dropdown.layoutPopup(screenHeight);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (!dropdown.button().isMouseOver(mouseX, mouseY) && search.isMouseOver(mouseX, mouseY)) {
-            if (button != 0) return false;
+            if (button != SDLMouse.SDL_BUTTON_LEFT) return false;
             search.setFocused(true);
-            search.onClick(mouseX, mouseY);
+            search.onClick(event, doubleClick);
             return true;
         }
-        return handleDropdownClick(mouseX, mouseY, button);
+        return handleDropdownClick(event, doubleClick);
     }
 
-    private boolean handleDropdownClick(double mouseX, double mouseY, int button) {
+    private boolean handleDropdownClick(MouseButtonEvent event, boolean doubleClick) {
         T before = binding.get();
         boolean wasOpen = dropdown.isOpen();
-        if (!dropdown.mouseClicked(mouseX, mouseY, button)) return false;
+        if (!dropdown.mouseClicked(event, doubleClick)) return false;
         if (!wasOpen && dropdown.isOpen()) reloadSearch();
         search.setFocused(false);
         if (!Objects.equals(before, binding.get())) syncFromBinding();
@@ -138,7 +143,7 @@ public final class NfiSearchDropdown<T> {
         layoutPopup(screenHeight);
     }
 
-    public void renderPopup(GuiGraphics graphics, int mouseX, int mouseY, float delta, int screenHeight) {
+    public void renderPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int screenHeight) {
         layoutPopup(screenHeight);
         dropdown.renderPopup(graphics, mouseX, mouseY, delta);
     }

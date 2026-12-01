@@ -3,7 +3,7 @@ package mycraft.yuyears.neofavoriteitems.client.ui.layout;
 import java.util.List;
 import java.util.IdentityHashMap;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 
@@ -72,7 +72,7 @@ public final class NfiConfigRow {
         }
     }
 
-    void renderLabel(GuiGraphics graphics, net.minecraft.client.gui.Font font, int x, int y, int color) {
+    void renderLabel(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, int x, int y, int color) {
         int effectiveColor = rowWidgets.stream().anyMatch(widget -> widget.active) ? color : 0xFF808080;
         NfiUiRenderer.text(graphics, font, label, x, y + 8, effectiveColor);
     }

@@ -2,7 +2,7 @@
   "required": false,
   "minVersion": "0.8",
   "package": "mycraft.yuyears.neofavoriteitems.neoforge.mixin.compat",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "mycraft.yuyears.neofavoriteitems.neoforge.mixin.compat.NeoForgeCompatMixinPlugin",
   "mixins": [
     "Ae2MenuCompatMixin",
@@ -16,8 +16,7 @@
     "ClientSortTransferHandlerCompatMixin",
     "InventoryTweaksSortingCompatMixin",
     "QuarkHotbarChangeCompatMixin",
-    "QuarkSortingHandlerCompatMixin",
-    "SophisticatedSorterCoreUtilsCompatMixin"
+    "QuarkSortingHandlerCompatMixin"
   ],
   "client": [
     "HotbarSwapperCompatMixin",

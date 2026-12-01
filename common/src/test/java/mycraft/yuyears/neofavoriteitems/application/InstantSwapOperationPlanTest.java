@@ -1,6 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.application;
 
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,7 +17,7 @@ class InstantSwapOperationPlanTest {
         ).orElseThrow();
 
         assertEquals(
-            List.of(new InstantSwapCompatService.PlannedClick(12, 4, ClickType.SWAP)),
+            List.of(new InstantSwapCompatService.PlannedClick(12, 4, ContainerInput.SWAP)),
             plan.clicks()
         );
         assertEquals(List.of(22, 4), plan.favoriteCycle());
@@ -33,9 +33,9 @@ class InstantSwapOperationPlanTest {
 
         assertEquals(
             List.of(
-                new InstantSwapCompatService.PlannedClick(12, 0, ClickType.PICKUP),
-                new InstantSwapCompatService.PlannedClick(40, 0, ClickType.PICKUP),
-                new InstantSwapCompatService.PlannedClick(12, 0, ClickType.PICKUP)
+                new InstantSwapCompatService.PlannedClick(12, 0, ContainerInput.PICKUP),
+                new InstantSwapCompatService.PlannedClick(40, 0, ContainerInput.PICKUP),
+                new InstantSwapCompatService.PlannedClick(12, 0, ContainerInput.PICKUP)
             ),
             plan.clicks()
         );
@@ -52,10 +52,10 @@ class InstantSwapOperationPlanTest {
 
         assertEquals(
             List.of(
-                new InstantSwapCompatService.PlannedClick(40, 0, ClickType.PICKUP),
-                new InstantSwapCompatService.PlannedClick(43, 0, ClickType.PICKUP),
-                new InstantSwapCompatService.PlannedClick(12, 0, ClickType.PICKUP),
-                new InstantSwapCompatService.PlannedClick(40, 0, ClickType.PICKUP)
+                new InstantSwapCompatService.PlannedClick(40, 0, ContainerInput.PICKUP),
+                new InstantSwapCompatService.PlannedClick(43, 0, ContainerInput.PICKUP),
+                new InstantSwapCompatService.PlannedClick(12, 0, ContainerInput.PICKUP),
+                new InstantSwapCompatService.PlannedClick(40, 0, ContainerInput.PICKUP)
             ),
             plan.clicks()
         );

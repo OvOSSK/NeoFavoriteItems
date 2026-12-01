@@ -1,5 +1,8 @@
 package mycraft.yuyears.neofavoriteitems.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,13 +45,13 @@ import mycraft.yuyears.neofavoriteitems.render.pipeline.OverlayDrawEngine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
 
@@ -147,7 +150,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         // Keep world view sharp; this screen draws its own bounded panel.
     }
 
@@ -170,9 +173,9 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     public static void open(Minecraft minecraft) {
-        if (!(minecraft.screen instanceof NeoFavoriteItemsConfigScreen)) {
+        if (!(minecraft.gui.screen() instanceof NeoFavoriteItemsConfigScreen)) {
             ServerConfigAccess.request();
-            minecraft.setScreen(new NeoFavoriteItemsConfigScreen(minecraft.screen));
+            minecraft.gui.setScreen(new NeoFavoriteItemsConfigScreen(minecraft.gui.screen()));
         }
     }
 
@@ -261,7 +264,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             if (assetsButton != null) assetsButton.setFocused(false);
             PlatformFavoriteSupport.openCustomAssetsDirectory();
         });
-        assetsFolderButton.setIcon(ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "textures/folder.png"));
+        assetsFolderButton.setIcon(Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "textures/folder.png"));
         assetsFolderButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
             Component.translatable("screen.neo_favorite_items.open_assets_folder")));
         NfiWidgetGroup assetsGroup = new NfiWidgetGroup(0, 0);
@@ -884,7 +887,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             ConfigManager.getInstance().saveClientConfig();
         }
         ConfigManager.getInstance().setDraftDirty(false);
-        minecraft.setScreen(previousScreen);
+        minecraft.gui.setScreen(previousScreen);
     }
 
     private static final class ClientDraftSnapshot {
@@ -932,16 +935,18 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if (colorPicker != null && colorPicker.isOpen()) {
-            boolean handled = colorPicker.mouseClicked(mouseX, mouseY, button);
+            boolean handled = colorPicker.mouseClicked(event, doubleClick);
             setFocused(colorPicker.activePopupWidget());
             if (!handled) setFocused(null);
             return handled;
         }
         if (feedbackSoundControl != null && feedbackSoundControl.isOpen()) {
             dropdownCapturedMouse = true;
-            handleFeedbackSoundClick(mouseX, mouseY, button);
+            handleFeedbackSoundClick(event, doubleClick);
             return true;
         }
         NfiDropdown<String> openMaterial = layerControls.values().stream()
@@ -949,7 +954,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             .filter(NfiDropdown::isOpen).findFirst().orElse(null);
         if (openMaterial != null) {
             dropdownCapturedMouse = true;
-            openMaterial.mouseClicked(mouseX, mouseY, button);
+            openMaterial.mouseClicked(event, doubleClick);
             setFocused(openMaterial.button());
             return true;
         }
@@ -959,7 +964,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
                 && material.button().isMouseOver(mouseX, mouseY)) {
                 // Handle trigger explicitly; relying on Screen widget dispatch can
                 // miss composite dropdowns after nested reflow.
-                material.mouseClicked(mouseX, mouseY, button);
+                material.mouseClicked(event, doubleClick);
                 if (!material.isOpen()) material.open();
                 material.layoutPopup(height);
             dropdownCapturedMouse = material.isOpen();
@@ -969,23 +974,23 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             }
         }
         if (feedbackSoundControl != null && feedbackSoundControl.trigger().visible && feedbackSoundControl.trigger().active
-            && feedbackSoundControl.mouseClicked(mouseX, mouseY, button)) {
+            && feedbackSoundControl.mouseClicked(event, doubleClick)) {
             dropdownCapturedMouse = feedbackSoundControl.isOpen();
             if (materialControl != null) materialControl.close();
             focusFeedbackSoundControl();
             return true;
         }
-        if (configPanel != null && configPanel.mouseClicked(mouseX, mouseY, button)) {
+        if (configPanel != null && configPanel.mouseClicked(event, doubleClick)) {
             setFocused(null);
             return true;
         }
-        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        boolean handled = super.mouseClicked(event, doubleClick);
         if (!handled) setFocused(null);
         return handled;
     }
 
-    private void handleFeedbackSoundClick(double mouseX, double mouseY, int button) {
-        feedbackSoundControl.mouseClicked(mouseX, mouseY, button);
+    private void handleFeedbackSoundClick(MouseButtonEvent event, boolean doubleClick) {
+        feedbackSoundControl.mouseClicked(event, doubleClick);
         focusFeedbackSoundControl();
     }
 
@@ -996,32 +1001,32 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (colorPicker != null && colorPicker.isOpen()) return colorPicker.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (colorPicker != null && colorPicker.isOpen()) return colorPicker.mouseReleased(event);
         if (dropdownCapturedMouse) {
             dropdownCapturedMouse = false;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (colorPicker != null && colorPicker.isOpen()) return colorPicker.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (colorPicker != null && colorPicker.isOpen()) return colorPicker.mouseDragged(event, dragX, dragY);
         if (dropdownCapturedMouse) return true;
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256 && colorPicker != null && colorPicker.isOpen()) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape() && colorPicker != null && colorPicker.isOpen()) {
             colorPicker.close();
             return true;
         }
         if (layerControls.values().stream().map(LayerControlSet::material)
-            .filter(java.util.Objects::nonNull).anyMatch(control -> control.keyPressed(keyCode))) return true;
-        if (feedbackSoundControl != null && feedbackSoundControl.keyPressed(keyCode)) return true;
-        return super.keyPressed(keyCode, scanCode, modifiers);
+            .filter(java.util.Objects::nonNull).anyMatch(control -> control.keyPressed(event.key()))) return true;
+        if (feedbackSoundControl != null && feedbackSoundControl.keyPressed(event.key())) return true;
+        return super.keyPressed(event);
     }
 
     @Override
@@ -1117,9 +1122,9 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         NfiUiRenderer.setTheme(theme);
-        renderBlurredBackground(delta);
+        extractBlurredBackground(graphics);
         boolean stateRequiresRebuild = rebuildRequested;
         if (observedServerAccessRevision != ServerConfigAccess.revision()) {
             observedServerAccessRevision = ServerConfigAccess.revision();
@@ -1163,7 +1168,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
         boolean dropdownOpen = layerControls.values().stream().map(LayerControlSet::material)
             .filter(java.util.Objects::nonNull).anyMatch(NfiDropdown::isOpen)
             || feedbackSoundControl != null && feedbackSoundControl.isOpen();
-        super.render(graphics, dropdownOpen ? Integer.MIN_VALUE : mouseX,
+        super.extractRenderState(graphics, dropdownOpen ? Integer.MIN_VALUE : mouseX,
             dropdownOpen ? Integer.MIN_VALUE : mouseY, delta);
         layerControls.values().stream().map(LayerControlSet::material)
             .filter(java.util.Objects::nonNull).filter(NfiDropdown::isOpen)
@@ -1178,7 +1183,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     private NfiSearchDropdown.Page<String> soundIdPage(String query, int offset, int limit) {
         String needle = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
         return new NfiSearchDropdown.Page<>(BuiltInRegistries.SOUND_EVENT.keySet().stream()
-            .map(ResourceLocation::toString)
+            .map(Identifier::toString)
             .filter(id -> needle.isEmpty() || id.toLowerCase(java.util.Locale.ROOT).contains(needle))
             .sorted()
             .skip(offset)
@@ -1187,16 +1192,16 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     private Component soundSubtitle(String soundId) {
-        ResourceLocation id = ResourceLocation.tryParse(soundId);
+        Identifier id = Identifier.tryParse(soundId);
         if (id == null) return null;
         var event = minecraft.getSoundManager().getSoundEvent(id);
         return event == null ? null : event.getSubtitle();
     }
 
     private void previewSound(String soundId) {
-        long now = net.minecraft.Util.getMillis();
+        long now = net.minecraft.util.Util.getMillis();
         if (!soundPreviewReady(lastSoundPreviewAt, now)) return;
-        ResourceLocation id = ResourceLocation.tryParse(soundId);
+        Identifier id = Identifier.tryParse(soundId);
         if (id == null) return;
         BuiltInRegistries.SOUND_EVENT.getOptional(id).ifPresent(sound -> {
             stopSoundPreview();
@@ -1244,10 +1249,10 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
         return true;
     }
 
-    private void renderPreview(GuiGraphics graphics, int x, int y) {
-        PreviewMode activeMode = Screen.hasControlDown()
+    private void renderPreview(GuiGraphicsExtractor graphics, int x, int y) {
+        PreviewMode activeMode = (InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL))
             ? PreviewMode.CTRL
-            : Screen.hasAltDown() ? PreviewMode.ALT : previewMode;
+            : (InputConstants.isKeyDown(InputConstants.KEY_LALT) || InputConstants.isKeyDown(InputConstants.KEY_RALT)) ? PreviewMode.ALT : previewMode;
         OverlayMode mode = switch (activeMode) {
             case CTRL -> OverlayMode.BYPASS_LOCKED;
             case ALT -> OverlayMode.LOCKABLE;
@@ -1263,7 +1268,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
                 graphics.fill(slotX, slotY, slotX + 18, slotY + 18, 0xFF8B8B8B);
                 graphics.fill(slotX + 1, slotY + 1, slotX + 17, slotY + 17, 0xFF373737);
                 if (row == 1 && column == 2) {
-                    graphics.renderItem(Items.DIAMOND.getDefaultInstance(), slotX + 1, slotY + 1);
+                    graphics.item(Items.DIAMOND.getDefaultInstance(), slotX + 1, slotY + 1);
                     drawEngine.beginFrame();
                     drawEngine.submit(
                         SlotRenderTarget.standard(LogicalSlotIndex.of(0), true, slotX + 1, slotY + 1),

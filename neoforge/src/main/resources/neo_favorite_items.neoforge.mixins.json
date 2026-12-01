@@ -2,10 +2,10 @@
   "required": true,
   "minVersion": "0.8",
   "package": "mycraft.yuyears.neofavoriteitems.neoforge.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "InvWrapperMixin",
-    "RangedWrapperMixin"
+    "VanillaContainerWrapperAccessor",
+    "TransferSlotWrapperMixin"
   ],
   "client": [
     "AbstractContainerScreenMixin",

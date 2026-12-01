@@ -159,7 +159,7 @@ public abstract class MouseTweaksMainCompatMixin {
         }
 
         try {
-            Method method = screen.getClass().getMethod("findSlot", double.class, double.class);
+            Method method = screen.getClass().getMethod("getHoveredSlot", double.class, double.class);
             Object result = method.invoke(screen, x, y);
             return result instanceof Slot slot ? slot : null;
         } catch (ReflectiveOperationException e) {

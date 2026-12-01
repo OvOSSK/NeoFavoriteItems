@@ -8,7 +8,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /** Caches resource dimensions once per client resource-manager generation. */
@@ -17,10 +17,10 @@ public final class TextureRegistry {
     public static final int MAX_TEXTURE_PIXELS = 1_024 * 1_024;
     private static final TextureMetadata DEFAULT = new TextureMetadata(16, 16);
 
-    private final Map<ResourceLocation, TextureMetadata> metadataByTexture = new HashMap<>();
+    private final Map<Identifier, TextureMetadata> metadataByTexture = new HashMap<>();
     private ResourceManager resourceManager;
 
-    public TextureMetadata get(ResourceLocation texture) {
+    public TextureMetadata get(Identifier texture) {
         var customManager = mycraft.yuyears.neofavoriteitems.PlatformFavoriteSupport.getCustomTextureManager();
         TextureMetadata custom = customManager == null ? null : customManager.metadata(texture);
         if (custom != null) return custom;
@@ -37,7 +37,7 @@ public final class TextureRegistry {
         resourceManager = null;
     }
 
-    private TextureMetadata readMetadata(ResourceLocation texture) {
+    private TextureMetadata readMetadata(Identifier texture) {
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
             if (resource.isPresent()) {

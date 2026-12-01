@@ -1,5 +1,9 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import org.lwjgl.sdl.SDLMouse;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import mycraft.yuyears.neofavoriteitems.client.ui.binding.NfiValueBinding;
@@ -11,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NfiDropdownTest {
+    private static MouseButtonEvent clickAt(double x, double y) {
+        return new MouseButtonEvent(x, y, new MouseButtonInfo(SDLMouse.SDL_BUTTON_LEFT, 0));
+    }
+
     @Test
     void keyboardSelectionAndCloseUpdateBinding() {
         AtomicReference<String> value = new AtomicReference<>("a");
@@ -18,10 +26,10 @@ class NfiDropdownTest {
         var dropdown = new NfiDropdown<>(0, 0, 100, 2, binding, List.of("a", "b", "c"), Component::literal);
 
         dropdown.open();
-        assertTrue(dropdown.keyPressed(264));
+        assertTrue(dropdown.keyPressed(InputConstants.KEY_DOWN));
         assertEquals("b", value.get());
         assertTrue(dropdown.isOpen());
-        assertTrue(dropdown.keyPressed(257));
+        assertTrue(dropdown.keyPressed(InputConstants.KEY_RETURN));
         assertFalse(dropdown.isOpen());
     }
 
@@ -63,7 +71,7 @@ class NfiDropdownTest {
         dropdown.layoutPopup(200);
         dropdown.open();
 
-        assertTrue(dropdown.mouseClicked(108, 69, 0));
+        assertTrue(dropdown.mouseClicked(clickAt(108, 69), false));
         assertEquals(2, dropdown.scrollPosition());
     }
 
@@ -75,7 +83,7 @@ class NfiDropdownTest {
 
         dropdown.open();
 
-        assertTrue(dropdown.mouseClicked(0, 0, 0));
+        assertTrue(dropdown.mouseClicked(clickAt(0, 0), false));
         assertFalse(dropdown.isOpen());
     }
 
@@ -87,7 +95,7 @@ class NfiDropdownTest {
         dropdown.open();
         dropdown.layoutPopup(200);
 
-        assertTrue(dropdown.mouseClicked(11, 35, 0));
+        assertTrue(dropdown.mouseClicked(clickAt(11, 35), false));
         assertTrue(dropdown.isOpen());
         assertEquals("a", value.get());
     }

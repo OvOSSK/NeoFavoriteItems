@@ -9,7 +9,7 @@ import mycraft.yuyears.neofavoriteitems.client.ClientInteractionFeedback;
 import mycraft.yuyears.neofavoriteitems.domain.InteractionType;
 import mycraft.yuyears.neofavoriteitems.integration.SlotMappingService;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
 public final class FabricSlotInteractionHandler {
@@ -55,17 +55,17 @@ public final class FabricSlotInteractionHandler {
         return true;
     }
 
-    public static boolean shouldCancelGuardedInteraction(Slot slot, ClickType clickType) {
+    public static boolean shouldCancelGuardedInteraction(Slot slot, ContainerInput clickType) {
         return shouldCancelGuardedInteraction(slot, clickType, -1);
     }
 
-    public static boolean shouldCancelGuardedInteraction(Slot slot, ClickType clickType, int button) {
+    public static boolean shouldCancelGuardedInteraction(Slot slot, ContainerInput clickType, int button) {
         if (slot == null || !FabricSlotResolver.isPlayerInventorySlot(slot)) {
             return false;
         }
 
         int inventoryIndex = FabricSlotResolver.getPlayerInventoryIndex(slot);
-        if (clickType == ClickType.SWAP && shouldCancelSwap(inventoryIndex, button, FabricSlotResolver.hasItem(slot))) {
+        if (clickType == ContainerInput.SWAP && shouldCancelSwap(inventoryIndex, button, FabricSlotResolver.hasItem(slot))) {
             DebugLogger.debug("Fabric slot swap canceled: inventoryIndex={} button={}", inventoryIndex, button);
             ClientInteractionFeedback.playDeniedSound();
             return true;
@@ -121,7 +121,7 @@ public final class FabricSlotInteractionHandler {
         return -1;
     }
 
-    public static InteractionType toInteractionType(ClickType clickType) {
+    public static InteractionType toInteractionType(ContainerInput clickType) {
         return switch (clickType) {
             case PICKUP, PICKUP_ALL -> InteractionType.CLICK;
             case QUICK_MOVE -> InteractionType.QUICK_MOVE;

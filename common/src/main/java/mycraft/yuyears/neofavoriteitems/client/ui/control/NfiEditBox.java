@@ -1,9 +1,10 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvas;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -23,7 +24,7 @@ public final class NfiEditBox extends EditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -75,8 +76,8 @@ public final class NfiEditBox extends EditBox {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        super.onClick(mouseX - 4.0D - leadingCanvasWidth, mouseY);
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(new MouseButtonEvent(event.x() - 4.0D - leadingCanvasWidth, event.y(), event.buttonInfo()), doubleClick);
     }
 
     @Override
@@ -102,7 +103,7 @@ public final class NfiEditBox extends EditBox {
         displayPosition = Mth.clamp(displayPosition, 0, value.length());
     }
 
-    private void renderSelection(GuiGraphics graphics, int x, int y, String visible, int visibleEnd) {
+    private void renderSelection(GuiGraphicsExtractor graphics, int x, int y, String visible, int visibleEnd) {
         int start = Math.max(displayPosition, Math.min(getCursorPosition(), highlightPosition));
         int end = Math.min(visibleEnd, Math.max(getCursorPosition(), highlightPosition));
         if (start >= end) return;
@@ -112,7 +113,7 @@ public final class NfiEditBox extends EditBox {
         graphics.fill(startX, y - 1, endX, y + font.lineHeight + 1, color);
     }
 
-    private void renderCursor(GuiGraphics graphics, int x, int y, String visible, int visibleEnd, int color) {
+    private void renderCursor(GuiGraphicsExtractor graphics, int x, int y, String visible, int visibleEnd, int color) {
         int cursor = getCursorPosition();
         if (!isFocused() || (System.currentTimeMillis() - focusedAt) / 300L % 2L != 0L
             || cursor < displayPosition || cursor > visibleEnd) return;

@@ -84,7 +84,7 @@ public abstract class SusInstantSwapEngineCompatMixin {
         @Coerce Object config,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        Slot targetSlot = screen.getSlotUnderMouse();
+        Slot targetSlot = screen.getHoveredSlot();
         int targetIndex = NeoForgeSlotResolver.getPlayerInventoryIndex(targetSlot);
         InstantSwapCompatService.ModifierMode modifierMode = neoFavoriteItems$modifierMode();
         if (modifierMode == InstantSwapCompatService.ModifierMode.MOVE_LOCKS
@@ -541,8 +541,8 @@ public abstract class SusInstantSwapEngineCompatMixin {
     private static void neoFavoriteItems$safeSet(Minecraft minecraft, int inventoryIndex, ItemStack stack) {
         if (minecraft.player != null
             && inventoryIndex >= 0
-            && inventoryIndex < minecraft.player.getInventory().items.size()) {
-            minecraft.player.getInventory().items.set(inventoryIndex, stack);
+            && inventoryIndex < minecraft.player.getInventory().getNonEquipmentItems().size()) {
+            minecraft.player.getInventory().getNonEquipmentItems().set(inventoryIndex, stack);
         }
     }
 

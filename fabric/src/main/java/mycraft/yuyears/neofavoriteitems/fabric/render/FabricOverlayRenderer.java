@@ -14,11 +14,11 @@ import mycraft.yuyears.neofavoriteitems.render.OverlayRenderer;
 import mycraft.yuyears.neofavoriteitems.render.OverlayRenderPhase;
 import mycraft.yuyears.neofavoriteitems.render.SlotRenderTarget;
 import mycraft.yuyears.neofavoriteitems.render.pipeline.OverlayDrawEngine;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.player.Player;
@@ -33,43 +33,21 @@ public class FabricOverlayRenderer extends OverlayRenderer {
 
     public FabricOverlayRenderer() {
         instance = this;
-        registerEvents();
         registerHudEvents();
         DebugLogger.debug("Fabric overlay renderer registered");
     }
 
-    private void registerEvents() {
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (screen instanceof AbstractContainerScreen<?>) {
-                DebugLogger.debug("Fabric container screen initialized: screen={} size={}x{}", screen.getClass().getName(), scaledWidth, scaledHeight);
-                ScreenMouseEvents.allowMouseClick(screen).register((screen1, mouseX, mouseY, button) -> {
-                    if (screen1 instanceof AbstractContainerScreen<?> containerScreen) {
-                        return allowMouseClick(containerScreen, mouseX, mouseY, button);
-                    }
-                    return true;
-                });
-            }
-        });
-    }
-
-    private boolean allowMouseClick(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
-        if (button != 0 || !NeoFavoriteItemsFabricClient.isLockOperationKeyHeld()) {
-            return true;
-        }
-
-        DebugLogger.debug("Fabric lock-operation click left for container state machine");
-        return true;
-    }
-
     private void registerHudEvents() {
-        HudRenderCallback.EVENT.register((context, tickCounter) -> renderHotbarOverlays(context));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
+            Identifier.fromNamespaceAndPath("neo_favorite_items", "hotbar"),
+            (graphics, tickCounter) -> renderHotbarOverlays(graphics));
     }
 
-    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphics graphics) {
+    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
         if (instance != null) instance.renderHandledScreenOverlays(screen, graphics);
     }
 
-    private void renderHandledScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphics context) {
+    private void renderHandledScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphicsExtractor context) {
         boolean isHoldingBypassKey = NeoFavoriteItemsFabricClient.isBypassKeyHeld();
         boolean isHoldingLockOperationKey = NeoFavoriteItemsFabricClient.isLockOperationKeyHeld();
         NeoFavoriteItemsFabricClient.logKeyStatesIfChanged();
@@ -123,11 +101,11 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         }
     }
 
-    public void renderSlotOverlay(GuiGraphics context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
+    public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
         renderSlotOverlay(context, SlotRenderTarget.standard(slotIndex, true, x, y), isHoldingBypassKey, false);
     }
 
-    public void renderSlotOverlay(GuiGraphics context, int x, int y, LogicalSlotIndex slotIndex, boolean hasItem, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
+    public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean hasItem, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
         renderSlotOverlay(
             context,
             SlotRenderTarget.standard(slotIndex, hasItem, x, y),
@@ -136,7 +114,7 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         );
     }
 
-    private void renderSlotOverlay(GuiGraphics context, SlotRenderTarget target, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
+    private void renderSlotOverlay(GuiGraphicsExtractor context, SlotRenderTarget target, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
         OverlayProfile profile = resolveProfile(target, isHoldingBypassKey, isHoldingLockOperationKey);
         if (profile != null) {
             drawEngine.renderOne(context, target, profile);
@@ -156,11 +134,11 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         if (profile != null) drawEngine.submit(target, profile, phase);
     }
 
-    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot) {
+    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
         if (instance != null) instance.renderSlotBelowInternal(screen, graphics, slot);
     }
 
-    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot) {
+    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
         var player = Minecraft.getInstance().player;
         if (player == null || !FabricSlotResolver.isPlayerInventorySlot(slot, player)) return;
         var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(FabricSlotResolver.getPlayerInventoryIndex(slot));
@@ -178,9 +156,9 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         if (profile != null) drawEngine.renderOne(graphics, target, profile, OverlayRenderPhase.BELOW_ITEM);
     }
 
-    public void renderHotbarOverlays(GuiGraphics context) {
+    public void renderHotbarOverlays(GuiGraphicsExtractor context) {
         var client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) {
+        if (client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
@@ -211,15 +189,15 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         HudSlotProbe.clearObserved();
     }
 
-    public static void renderHudSlot(GuiGraphics graphics, Player player, ItemStack stack, int x, int y,
+    public static void renderHudSlot(GuiGraphicsExtractor graphics, Player player, ItemStack stack, int x, int y,
                                      OverlayRenderPhase phase) {
         if (instance != null) instance.renderHudSlotInternal(graphics, player, stack, x, y, phase);
     }
 
-    private void renderHudSlotInternal(GuiGraphics graphics, Player player, ItemStack stack, int x, int y,
+    private void renderHudSlotInternal(GuiGraphicsExtractor graphics, Player player, ItemStack stack, int x, int y,
                                        OverlayRenderPhase phase) {
         var client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) return;
+        if (client.player == null || client.gui.hud.isHidden()) return;
         var logicalSlot = HudSlotProbe.resolve(player, stack);
         if (logicalSlot.isEmpty()) return;
         HudSlotProbe.markObserved(logicalSlot.get(), x, y);

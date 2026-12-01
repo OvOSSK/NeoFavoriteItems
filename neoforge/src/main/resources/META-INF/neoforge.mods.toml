@@ -1,12 +1,15 @@
 
 modLoader="javafml"
 loaderVersion="[4,)"
-license="MIT"
+license="GPL-3.0-only"
 
 [[mods]]
 modId="neo_favorite_items"
 version="${version}"
 displayName="Neo Favorite Items"
+authors="Yuyears"
+credits="Minecraft 26.3 port by OvOSSK"
+displayURL="https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3"
 displayTest="IGNORE_ALL_VERSION"
 description='''
 A versatile item favorites/lock mod for Minecraft
@@ -20,3 +23,17 @@ config="neo_favorite_items.neoforge.mixins.json"
 
 [[mixins]]
 config="neo_favorite_items.neoforge.compat.mixins.json"
+
+[[dependencies.neo_favorite_items]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.neo_favorite_items]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.118,)"
+ordering="NONE"
+side="BOTH"

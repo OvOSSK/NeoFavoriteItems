@@ -25,7 +25,9 @@ hs_err_pid*
 replay_pid*
 
 # Gradle
-gradle/
+gradle/*
+!gradle/wrapper/
+!gradle/wrapper/gradle-wrapper.jar
 .gradle/
 .gradle-home/
 .gradle-home-2/
@@ -45,6 +47,7 @@ logs/
 docs/
 !docs/
 docs/*
+!docs/PORT-NOTICE.txt
 !docs/work-items/
 !docs/work-items/*.md
 .claude/

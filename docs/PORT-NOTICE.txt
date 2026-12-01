@@ -1,0 +1,14 @@
+Neo Favorite Items — Minecraft 26.3 port
+
+Original project and author: Neo Favorite Items by Yuyears and upstream contributors
+Original source: https://github.com/Yuyears/NeoFavoriteItems
+Upstream revision: c85f765709572da06fb8296d3dbf7b8b81532bb5
+Port and maintenance: OvOSSK
+Port source: https://github.com/OvOSSK/NeoFavoriteItems/tree/mc/26.3
+Modification date: 2026-12-01
+
+This work is an unofficial Minecraft 26.3 port. It modifies the build,
+loader adapters, and Minecraft integration of the upstream project.
+The upstream authors retain their original attribution. The port and its
+modifications are distributed under the GNU General Public License v3.0.
+See the accompanying LICENSE and the port source above for corresponding source.

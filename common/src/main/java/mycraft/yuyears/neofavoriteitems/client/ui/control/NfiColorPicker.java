@@ -1,12 +1,14 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import org.lwjgl.sdl.SDLMouse;
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import mycraft.yuyears.neofavoriteitems.client.ui.binding.NfiValueBinding;
 import mycraft.yuyears.neofavoriteitems.client.ui.layout.NfiWidgetGroup;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -80,31 +82,33 @@ public final class NfiColorPicker {
     public void close() { cancel(); }
 
     /** Routes popup input before the parent screen can hit lower controls. */
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if (!open) return false;
         activePopupWidget = null;
-        if (svPicker.isMouseOver(mouseX, mouseY) && svPicker.mouseClicked(mouseX, mouseY, button)) {
+        if (svPicker.isMouseOver(mouseX, mouseY) && svPicker.mouseClicked(event, doubleClick)) {
             activePopupWidget = svPicker;
             return true;
         }
         for (int i = popupWidgets.size() - 1; i >= 0; i--) {
             AbstractWidget widget = popupWidgets.get(i);
-            if (widget.visible && widget.mouseClicked(mouseX, mouseY, button)) { activePopupWidget = widget; return true; }
+            if (widget.visible && widget.mouseClicked(event, doubleClick)) { activePopupWidget = widget; return true; }
         }
         if (mouseX < group.x() - 10 || mouseX > group.x() + hexField.getWidth() + 10
             || mouseY < popupTop || mouseY > popupTop + POPUP_HEIGHT) cancel();
         return true;
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if (!open) return false;
-        if (activePopupWidget != null) { activePopupWidget.mouseReleased(mouseX, mouseY, button); activePopupWidget = null; return true; }
+        if (activePopupWidget != null) { activePopupWidget.mouseReleased(event); activePopupWidget = null; return true; }
         return true;
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (!open) return false;
-        if (activePopupWidget != null) { activePopupWidget.mouseDragged(mouseX, mouseY, button, dragX, dragY); return true; }
+        if (activePopupWidget != null) { activePopupWidget.mouseDragged(event, dragX, dragY); return true; }
         return true;
     }
 
@@ -131,26 +135,25 @@ public final class NfiColorPicker {
         defaultButton.setX(group.x() + 116); defaultButton.setY(popupTop + 195);
     }
 
-    public void renderPopup(GuiGraphics graphics, int mouseX, int mouseY, float delta, int textColor) {
+    public void renderPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int textColor) {
         if (!open) return;
-        graphics.pose().pushPose(); graphics.pose().translate(0.0f, 0.0f, 500.0f);
+        graphics.nextStratum();
         NfiUiRenderer.panel(graphics, group.x() - 10, popupTop, Math.max(170, hexField.getWidth() + 20), POPUP_HEIGHT);
         var font = net.minecraft.client.Minecraft.getInstance().font;
         NfiUiRenderer.text(graphics, font, Component.translatable("screen.neo_favorite_items.color_picker"), group.x(), popupTop + 3, textColor);
-        svPicker.render(graphics, mouseX, mouseY, delta);
-        rgbFields.forEach(f -> f.render(graphics, mouseX, mouseY, delta));
+        svPicker.extractRenderState(graphics, mouseX, mouseY, delta);
+        rgbFields.forEach(f -> f.extractRenderState(graphics, mouseX, mouseY, delta));
         int previewX = group.x() + 126;
         for (int px = 0; px < 40; px += 4) for (int py = 0; py < 20; py += 4) {
             int cell = (((px / 4) + (py / 4)) & 1) == 0 ? 0xFFD0D0D0 : 0xFF888888;
             graphics.fill(previewX + px, popupTop + 20 + py, previewX + px + 4, popupTop + 24 + py, cell);
         }
         graphics.fill(previewX, popupTop + 20, previewX + 40, popupTop + 40, draftColor);
-        sliders.forEach(s -> s.render(graphics, mouseX, mouseY, delta));
-        hexField.render(graphics, mouseX, mouseY, delta);
-        applyButton.render(graphics, mouseX, mouseY, delta);
-        cancelButton.render(graphics, mouseX, mouseY, delta);
-        defaultButton.render(graphics, mouseX, mouseY, delta);
-        graphics.pose().popPose();
+        sliders.forEach(s -> s.extractRenderState(graphics, mouseX, mouseY, delta));
+        hexField.extractRenderState(graphics, mouseX, mouseY, delta);
+        applyButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        cancelButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        defaultButton.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     private NfiSlider channelSlider(int channel, String label, double min, double max) {
@@ -183,8 +186,8 @@ public final class NfiColorPicker {
             super(x, y, width, height, min, max, binding, v -> Component.literal(label + ": " + Math.round(v)));
             this.label = label;
         }
-        @Override public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            super.renderWidget(graphics, mouseX, mouseY, delta);
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
             int w = getWidth();
             int baseRgb = java.awt.Color.HSBtoRGB((float) (hsv(draftColor, 0) / 360.0),
                 (float) (hsv(draftColor, 1) / 100.0), (float) (hsv(draftColor, 2) / 100.0)) & 0x00FFFFFF;
@@ -219,7 +222,7 @@ public final class NfiColorPicker {
     private final class SvPicker extends AbstractWidget {
         private boolean dragging;
         SvPicker(int x, int y, int width, int height) { super(x, y, width, height, Component.empty()); visible = false; }
-        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
             float hue = (float) (hsv(draftColor, 0) / 360.0);
             for (int px = 0; px < getWidth(); px += 4) for (int py = 0; py < getHeight(); py += 4) {
                 float s = getWidth() <= 1 ? 0 : (float) px / (getWidth() - 1);
@@ -233,9 +236,19 @@ public final class NfiColorPicker {
             graphics.fill(cursorX - 2, cursorY, cursorX + 3, cursorY + 1, 0xFFFFFFFF);
             graphics.fill(cursorX, cursorY - 2, cursorX + 1, cursorY + 3, 0xFFFFFFFF);
         }
-        @Override public boolean mouseClicked(double mouseX, double mouseY, int button) { if (button != 0 || !isMouseOver(mouseX, mouseY)) return false; dragging = true; setSv(mouseX, mouseY); return true; }
-        @Override public boolean mouseReleased(double mouseX, double mouseY, int button) { dragging = false; return true; }
-        @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) { if (!dragging) return false; setSv(mouseX, mouseY); return true; }
+        @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+ if (button != SDLMouse.SDL_BUTTON_LEFT || !isMouseOver(mouseX, mouseY)) return false; dragging = true; setSv(mouseX, mouseY); return true; }
+        @Override public boolean mouseReleased(MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button(); dragging = false; return true; }
+        @Override public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button(); if (!dragging) return false; setSv(mouseX, mouseY); return true; }
         private void setSv(double mouseX, double mouseY) {
             double s = Math.clamp((mouseX - getX()) / Math.max(1, getWidth() - 1), 0.0, 1.0);
             double v = 1.0 - Math.clamp((mouseY - getY()) / Math.max(1, getHeight() - 1), 0.0, 1.0);

@@ -1195,7 +1195,7 @@ public class ConfigManager {
                 default -> false;
             };
             case "feedback" -> switch (key) {
-                case "showVisualFeedback", "playSoundFeedback", "feedbackSound", "feedbackVolume", "feedbackPitch" -> true;
+                case "showVisualFeedback", "playSoundFeedback", "feedbackSound", "feedbackVolume", "feedbackPitch", "uiTheme" -> true;
                 default -> false;
             };
             case "debug" -> "enabled".equals(key);

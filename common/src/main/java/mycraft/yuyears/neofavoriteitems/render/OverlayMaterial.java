@@ -1,9 +1,9 @@
 package mycraft.yuyears.neofavoriteitems.render;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record OverlayMaterial(
-    ResourceLocation texture,
+    Identifier texture,
     int color,
     float opacity,
     OverlayColorMode colorMode

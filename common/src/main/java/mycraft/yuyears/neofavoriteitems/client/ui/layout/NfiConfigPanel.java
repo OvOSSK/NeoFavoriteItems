@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.layout;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class NfiConfigPanel {
@@ -194,7 +195,9 @@ public final class NfiConfigPanel {
     }
 
     /** Handles section chrome before Screen widget dispatch, preventing first-click focus swallowing. */
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
         // Use current layout entries only. Header widget rectangles may belong to a
         // previous scroll pass and can otherwise swallow clicks for a different section.
         for (NfiConfigLayout.Entry entry : layoutEntries()) {
@@ -209,7 +212,7 @@ public final class NfiConfigPanel {
                 var trailing = section.trailingWidget();
                 if (mouseX >= trailing.getX() && mouseX < trailing.getX() + trailing.getWidth()
                     && mouseY >= trailing.getY() && mouseY < trailing.getY() + trailing.getHeight()) {
-                    trailing.mouseClicked(mouseX, mouseY, button);
+                    trailing.mouseClicked(event, doubleClick);
                     return true;
                 }
             }
@@ -217,7 +220,7 @@ public final class NfiConfigPanel {
         return false;
     }
 
-    public void renderLabels(GuiGraphics graphics, Font font, int color) {
+    public void renderLabels(GuiGraphicsExtractor graphics, Font font, int color) {
         if (viewportHeight == Integer.MAX_VALUE) {
             renderAllLabels(graphics, font, color);
             return;
@@ -237,7 +240,7 @@ public final class NfiConfigPanel {
         return ((overflow + ROW_HEIGHT - 1) / ROW_HEIGHT) * ROW_HEIGHT;
     }
 
-    private void renderAllLabels(GuiGraphics graphics, Font font, int color) {
+    private void renderAllLabels(GuiGraphicsExtractor graphics, Font font, int color) {
         for (NfiConfigLayout.Entry entry : layoutEntries()) {
             if (!entry.visible()) continue;
             if (entry.node() instanceof NfiConfigRowNode row) {
@@ -317,7 +320,7 @@ public final class NfiConfigPanel {
             || (top >= baseY && top + ROW_HEIGHT <= baseY + viewportHeight);
     }
 
-    private void renderScrollbar(GuiGraphics graphics) {
+    private void renderScrollbar(GuiGraphicsExtractor graphics) {
         int maximum = maxScroll();
         if (maximum == 0) return;
         int trackX = group.x() + width - 3;

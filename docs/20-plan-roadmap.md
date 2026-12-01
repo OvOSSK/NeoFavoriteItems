@@ -10,10 +10,10 @@ Last updated: 2026-09-06
 
 ## 版本计划
 
-- Current baseline: Minecraft `1.21.1`, Java `21`, three loaders.
-- 当前基线：Minecraft `1.21.1`、Java `21`、Fabric/Forge/NeoForge。
-- Migration branches: `mc/1.20.1`, `mc/1.21.1`, `mc/26.1.2`.
-- 移植分支：`mc/1.20.1`、`mc/1.21.1`、`mc/26.1.2`。
+- Port branch: Minecraft `26.3`, Java `25`, Fabric and NeoForge.
+- 移植分支：Minecraft `26.3`、Java `25`、Fabric、NeoForge。
+- Migration branches: `mc/1.20.1`, `mc/1.21.1`, `mc/26.1.2`, `mc/26.3`.
+- 移植分支：`mc/1.20.1`、`mc/1.21.1`、`mc/26.1.2`、`mc/26.3`。
 - Each branch owns mappings, loader versions, Mixin signatures, and resources.
 - 每个分支独立维护映射、加载器版本、Mixin 签名和资源。
 - Port pure rules and tests first; port version-sensitive adapters separately.
@@ -37,14 +37,14 @@ Build number and channel come from CI or explicit Gradle properties. Gradle must
 
 ## P0：发布与版本移植
 
-- [ ] Port and compile all three loaders on `mc/1.20.1`.
-- [ ] 在 `mc/1.20.1` 编译三个加载器。
-- [ ] Port and compile all three loaders on `mc/26.1.2` after availability is confirmed.
-- [ ] 在确认依赖可用后，于 `mc/26.1.2` 编译三个加载器。
-- [ ] Run Fabric and Forge multiplayer matrix: client-only, server-only, both sides.
-- [ ] 实测 Fabric、Forge 多人矩阵：仅客户端、仅服务端、双端安装。
-- [ ] Validate Mouse Tweaks drag-click lock toggling on all three loaders.
-- [ ] 实测三个加载器的 Mouse Tweaks 拖动点击锁定。
+- [ ] Port and compile both loaders on `mc/1.20.1`.
+- [ ] 在 `mc/1.20.1` 编译两个加载器。
+- [ ] Port and compile both loaders on `mc/26.1.2` after availability is confirmed.
+- [ ] 在确认依赖可用后，于 `mc/26.1.2` 编译两个加载器。
+- [ ] Run Fabric and NeoForge multiplayer matrix: client-only, server-only, both sides.
+- [ ] 实测 Fabric、NeoForge 多人矩阵：仅客户端、仅服务端、双端安装。
+- [ ] Validate Mouse Tweaks drag-click lock toggling on Fabric and NeoForge.
+- [ ] 实测 Fabric 和 NeoForge 的 Mouse Tweaks 拖动点击锁定。
 - [ ] Validate creative mode, containers, hotbar swaps, dragging, and external transfers on each branch.
 - [ ] 在每个分支验证创造模式、容器、快捷栏交换、拖拽和外部转移。
 
@@ -66,8 +66,8 @@ Completed private runtime validation: Quark sorting/hotbar changer, Inventory Tw
 - [ ] 增加非法槽位、revision 和玩家上下文网络测试。
 - [ ] Define bypass-key semantics for complex moves and test `FOLLOW_ITEM`/`STAY_AT_POSITION`.
 - [ ] 明确复杂移动旁路键语义并测试 `FOLLOW_ITEM`/`STAY_AT_POSITION`。
-- [ ] Add three-loader resource and Mixin configuration inventory checks in CI.
-- [ ] 在 CI 增加三加载器资源和 Mixin 配置清单校验。
+- [ ] Add two-loader resource and Mixin configuration inventory checks in CI.
+- [ ] 在 CI 增加双加载器资源和 Mixin 配置清单校验。
 
 ## P2: Maintenance And UX
 

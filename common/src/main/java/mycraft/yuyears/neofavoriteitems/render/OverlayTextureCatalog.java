@@ -2,7 +2,7 @@ package mycraft.yuyears.neofavoriteitems.render;
 
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsConfig;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -77,11 +77,11 @@ public final class OverlayTextureCatalog {
         return material == null ? materialId : material.id;
     }
 
-    static ResourceLocation textureFor(NeoFavoriteItemsConfig.OverlayStyle style, String materialId) {
+    static Identifier textureFor(NeoFavoriteItemsConfig.OverlayStyle style, String materialId) {
         if (NO_MATERIAL.equals(materialId)) return null;
         if (materialId != null && materialId.startsWith("custom:")) {
             var manager = mycraft.yuyears.neofavoriteitems.PlatformFavoriteSupport.getCustomTextureManager();
-            ResourceLocation custom = manager == null ? null : manager.resolve(materialId);
+            Identifier custom = manager == null ? null : manager.resolve(materialId);
             if (custom != null) return custom;
         }
         BuiltinMaterial material = BuiltinMaterial.fromId(materialId);
@@ -90,12 +90,12 @@ public final class OverlayTextureCatalog {
         return textureFor(selectedPreset == null ? style : selectedPreset);
     }
 
-    static ResourceLocation textureFor(NeoFavoriteItemsConfig.OverlayStyle style) {
+    static Identifier textureFor(NeoFavoriteItemsConfig.OverlayStyle style) {
         BuiltinMaterial material = BuiltinMaterial.fromLegacyStyle(style);
         return material == null ? null : texture(material.filename);
     }
 
-    private static ResourceLocation texture(String filename) {
-        return ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "textures/" + filename + ".png");
+    private static Identifier texture(String filename) {
+        return Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "textures/" + filename + ".png");
     }
 }

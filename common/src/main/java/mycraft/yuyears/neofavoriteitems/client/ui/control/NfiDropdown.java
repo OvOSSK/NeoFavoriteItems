@@ -1,5 +1,8 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLMouse;
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -7,7 +10,7 @@ import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvas;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import mycraft.yuyears.neofavoriteitems.client.ui.binding.NfiValueBinding;
 import mycraft.yuyears.neofavoriteitems.client.ui.layout.NfiWidgetGroup;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class NfiDropdown<T> {
@@ -186,9 +189,12 @@ public final class NfiDropdown<T> {
         return true;
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!open) return selectionButton.mouseClicked(mouseX, mouseY, button);
-        if (button == 0 && isInsideScrollbar(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+        if (!open) return selectionButton.mouseClicked(event, doubleClick);
+        if (button == SDLMouse.SDL_BUTTON_LEFT && isInsideScrollbar(mouseX, mouseY)) {
             int maximum = maximumScroll();
             int top = popupTop();
             int trackHeight = popupHeight();
@@ -202,12 +208,12 @@ public final class NfiDropdown<T> {
             return true;
         }
         for (NfiButton action : optionActionButtons) {
-            if (action.visible && action.mouseClicked(mouseX, mouseY, button)) return true;
+            if (action.visible && action.mouseClicked(event, doubleClick)) return true;
         }
         for (NfiButton option : optionButtons) {
-            if (option.visible && option.mouseClicked(mouseX, mouseY, button)) return true;
+            if (option.visible && option.mouseClicked(event, doubleClick)) return true;
         }
-        if (selectionButton.mouseClicked(mouseX, mouseY, button)) return true;
+        if (selectionButton.mouseClicked(event, doubleClick)) return true;
         if (isInsidePopup(mouseX, mouseY)) return true;
         close();
         return true;
@@ -215,43 +221,42 @@ public final class NfiDropdown<T> {
 
     public boolean keyPressed(int keyCode) {
         if (!open) return false;
-        if (keyCode == 256) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             close();
             return true;
         }
         int selected = Math.max(0, values.indexOf(binding.get()));
-        if ((keyCode == 264 || keyCode == 265) && !values.isEmpty()) {
-            selected = Math.clamp(selected + (keyCode == 264 ? 1 : -1), 0, values.size() - 1);
+        if ((keyCode == InputConstants.KEY_DOWN || keyCode == InputConstants.KEY_UP) && !values.isEmpty()) {
+            selected = Math.clamp(selected + (keyCode == InputConstants.KEY_DOWN ? 1 : -1), 0, values.size() - 1);
             binding.set(values.get(selected));
             reveal(selected);
             syncFromBinding();
             return true;
         }
-        if (keyCode == 257 || keyCode == 335) {
+        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
             close();
             return true;
         }
         return false;
     }
 
-    public void renderPopup(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void renderPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         if (!open) return;
         int popupHeight = popupHeight();
         int top = popupTop();
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0f, 0.0f, 500.0f);
+        graphics.nextStratum();
         NfiUiRenderer.panel(graphics, popupX(), top - 1,
             popupWidth, popupHeight + 2);
         for (int slot = 0; slot < visibleRows; slot++) {
             NfiButton option = optionButtons.get(slot);
-            option.render(graphics, mouseX, mouseY, delta);
+            option.extractRenderState(graphics, mouseX, mouseY, delta);
             int index = firstVisible + slot;
             if (index < values.size()) {
                 T value = values.get(index);
                 optionRenderer.render(graphics, value, option.getX(), option.getY(), option.getWidth(), ROW_HEIGHT,
                     java.util.Objects.equals(value, binding.get()));
                 NfiButton action = optionActionButtons.get(slot);
-                if (action.visible) action.render(graphics, mouseX, mouseY, delta);
+                if (action.visible) action.extractRenderState(graphics, mouseX, mouseY, delta);
             }
         }
         renderScrollbar(graphics, top);
@@ -260,11 +265,10 @@ public final class NfiDropdown<T> {
                 endMessage, popupX() + popupWidth / 2, top + visibleRows * ROW_HEIGHT + 3,
                 NfiUiRenderer.controlTextColor(true));
         }
-        graphics.pose().popPose();
     }
 
     /** Kept for existing callers. */
-    public void renderPopupBackground(GuiGraphics graphics, int color) {
+    public void renderPopupBackground(GuiGraphicsExtractor graphics, int color) {
         renderPopup(graphics, Integer.MIN_VALUE, Integer.MIN_VALUE, 0.0f);
     }
 
@@ -357,7 +361,7 @@ public final class NfiDropdown<T> {
         return popupLeft == Integer.MIN_VALUE ? group.x() : popupLeft;
     }
 
-    private void renderScrollbar(GuiGraphics graphics, int top) {
+    private void renderScrollbar(GuiGraphicsExtractor graphics, int top) {
         int maximum = maximumScroll();
         if (maximum <= 0) return;
         int trackHeight = popupHeight();
@@ -375,7 +379,7 @@ public final class NfiDropdown<T> {
 
     @FunctionalInterface
     public interface OptionRenderer<T> {
-        void render(GuiGraphics graphics, T value, int x, int y, int width, int height, boolean selected);
+        void render(GuiGraphicsExtractor graphics, T value, int x, int y, int width, int height, boolean selected);
     }
 
     @FunctionalInterface

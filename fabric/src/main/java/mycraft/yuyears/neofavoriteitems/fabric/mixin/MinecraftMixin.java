@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.fabric.mixin;
 
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.application.ClientDropGuard;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotInteractionHandler;
@@ -17,16 +18,16 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class MinecraftMixin {
     @Redirect(
         method = "handleKeybinds",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;drop(Z)Z")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;dropItem(Lnet/minecraft/client/player/LocalPlayer;Z)V")
     )
-    private boolean neoFavoriteItems$blockLockedHotbarDrop(LocalPlayer player, boolean dropAll) {
-        int selectedSlot = player.getInventory().selected;
-        boolean hasSelectedItem = !player.getInventory().getSelected().isEmpty();
+    private void neoFavoriteItems$blockLockedHotbarDrop(MultiPlayerGameMode gameMode, LocalPlayer player, boolean dropAll) {
+        int selectedSlot = player.getInventory().getSelectedSlot();
+        boolean hasSelectedItem = !player.getInventory().getSelectedItem().isEmpty();
         if (ClientDropGuard.shouldBlockSelectedHotbarDrop(selectedSlot, hasSelectedItem, NeoFavoriteItemsFabricClient.isBypassKeyHeld())) {
             DebugLogger.debug("Fabric blocked selected hotbar drop before client animation: slot={} dropAll={}", selectedSlot, dropAll);
-            return false;
+            return;
         }
-        return player.drop(dropAll);
+        gameMode.dropItem(player, dropAll);
     }
 
     @Redirect(
@@ -39,8 +40,8 @@ public abstract class MinecraftMixin {
     ) {
         if (packet instanceof ServerboundPlayerActionPacket actionPacket
             && actionPacket.getAction() == ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND
-            && FabricSlotInteractionHandler.shouldCancelOffhandSwap(Minecraft.getInstance().player.getInventory().selected)) {
-            DebugLogger.debug("Fabric blocked offhand swap before client packet: selectedSlot={}", Minecraft.getInstance().player.getInventory().selected);
+            && FabricSlotInteractionHandler.shouldCancelOffhandSwap(Minecraft.getInstance().player.getInventory().getSelectedSlot())) {
+            DebugLogger.debug("Fabric blocked offhand swap before client packet: selectedSlot={}", Minecraft.getInstance().player.getInventory().getSelectedSlot());
             return;
         }
         listener.send(packet);

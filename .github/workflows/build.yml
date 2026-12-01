@@ -15,17 +15,16 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: gradle
-      - name: Test, compile, and process resources
+      - name: Test and build Fabric and NeoForge
         shell: pwsh
         run: |
           for ($attempt = 1; $attempt -le 3; $attempt++) {
-            .\gradle.bat --configure-on-demand --no-daemon --no-build-cache `
+            .\gradlew.bat --configure-on-demand --no-daemon --no-build-cache `
               -Pbuild_number=build${{ github.run_number }} `
               -Prelease_channel=dev `
-              :common:test :fabric:compileJava :forge:compileJava :neoforge:compileJava `
-              :fabric:processResources :forge:processResources :neoforge:processResources
+              build
 
             if ($LASTEXITCODE -eq 0) {
               exit 0

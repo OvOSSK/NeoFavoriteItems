@@ -1,6 +1,9 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.layout;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 
 public final class NfiScrollPanel {
@@ -45,18 +48,20 @@ public final class NfiScrollPanel {
         return true;
     }
 
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         graphics.enableScissor(x, y, x + width, y + height);
-        content.widgets().forEach(widget -> widget.render(graphics, mouseX, mouseY, delta));
+        content.widgets().forEach(widget -> widget.extractRenderState(graphics, mouseX, mouseY, delta));
         graphics.disableScissor();
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if (!contains(mouseX, mouseY)) return false;
         var widgets = content.widgets();
         for (int index = widgets.size() - 1; index >= 0; index--) {
             AbstractWidget widget = widgets.get(index);
-            if (widget.mouseClicked(mouseX, mouseY, button)) {
+            if (widget.mouseClicked(event, doubleClick)) {
                 setFocused(widget);
                 return true;
             }
@@ -65,20 +70,20 @@ public final class NfiScrollPanel {
         return false;
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return focused != null && focused.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return focused != null && focused.mouseReleased(event);
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return focused != null && focused.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        return focused != null && focused.mouseDragged(event, dragX, dragY);
     }
 
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return focused != null && focused.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        return focused != null && focused.keyPressed(event);
     }
 
-    public boolean charTyped(char codePoint, int modifiers) {
-        return focused != null && focused.charTyped(codePoint, modifiers);
+    public boolean charTyped(CharacterEvent event) {
+        return focused != null && focused.charTyped(event);
     }
 
     private int maxScroll() {

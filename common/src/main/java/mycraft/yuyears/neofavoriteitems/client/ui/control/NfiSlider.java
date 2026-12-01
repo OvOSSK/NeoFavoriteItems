@@ -4,7 +4,7 @@ import java.util.function.Function;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import mycraft.yuyears.neofavoriteitems.client.ui.binding.NfiValueBinding;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
@@ -45,7 +45,7 @@ public class NfiSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         NfiUiRenderer.slider(graphics, getX(), getY(), getWidth(), getHeight(), value, isHoveredOrFocused(), active);
         var font = Minecraft.getInstance().font;
         graphics.enableScissor(getX() + 2, getY(), getX() + getWidth() - 2, getY() + getHeight());

@@ -4,7 +4,7 @@
   "screen.neo_favorite_items.open_assets_folder": "打开自定义材质文件夹",
   "key.neo_favorite_items.lock_operation": "收藏槽位",
   "key.neo_favorite_items.bypass_lock": "绕过收藏",
-  "category.neo_favorite_items": "Neo 物品收藏",
+  "key.category.neo_favorite_items.controls": "Neo 物品收藏",
   "mod.neo_favorite_items.name": "Neo 物品收藏",
   "mod.neo_favorite_items.description": "可定制的物品收藏与锁定模组",
   "config.neo_favorite_items.title": "Neo 物品收藏配置",

@@ -12,7 +12,7 @@ public final class BetterExperienceCompatService {
             return false;
         }
 
-        int inventoryIndex = findIdentityIndex(inventory.items, sourceStack);
+        int inventoryIndex = findIdentityIndex(inventory.getNonEquipmentItems(), sourceStack);
         return inventoryIndex >= 0
             && ServerFavoriteService.shouldProtectInventorySlotForExternalMove(inventory, inventoryIndex);
     }

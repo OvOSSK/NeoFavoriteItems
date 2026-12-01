@@ -1,6 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.client.ui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
@@ -71,33 +71,33 @@ public final class NfiUiRenderer {
         return SHADOW_OFFSET;
     }
 
-    public static void text(GuiGraphics graphics, Font font, Component value, int x, int y, int color) {
+    public static void text(GuiGraphicsExtractor graphics, Font font, Component value, int x, int y, int color) {
         drawText(graphics, font, value, x, y, color);
     }
 
-    private static void drawText(GuiGraphics graphics, Font font, Component value, int x, int y, int color) {
+    private static void drawText(GuiGraphicsExtractor graphics, Font font, Component value, int x, int y, int color) {
         offsetText(graphics, font, value, x, y, theme.shadow, SHADOW_OFFSET, SHADOW_OFFSET);
-        graphics.drawString(font, value, x, y, color, false);
+        graphics.text(font, value, x, y, color, false);
     }
 
-    private static void offsetText(GuiGraphics graphics, Font font, Component value, int x, int y,
+    private static void offsetText(GuiGraphicsExtractor graphics, Font font, Component value, int x, int y,
                                    int color, float offsetX, float offsetY) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(offsetX, offsetY, 0.0F);
-        graphics.drawString(font, value, x, y, color, false);
-        graphics.pose().popPose();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(offsetX, offsetY);
+        graphics.text(font, value, x, y, color, false);
+        graphics.pose().popMatrix();
     }
 
-    public static void centeredText(GuiGraphics graphics, Font font, Component value,
+    public static void centeredText(GuiGraphicsExtractor graphics, Font font, Component value,
                                     int centerX, int y, int color) {
         drawText(graphics, font, value, centerX - font.width(value) / 2, y, color);
     }
 
-    public static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+    public static void panel(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         panel(graphics, x, y, width, height, theme.background);
     }
 
-    public static void panel(GuiGraphics graphics, int x, int y, int width, int height, int fill) {
+    public static void panel(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int fill) {
         if (width <= 1 || height <= 1) return;
         graphics.fill(x, y, x + width, y + 1, PANEL_BORDER);
         graphics.fill(x, y + height - 1, x + width, y + height, PANEL_BORDER);
@@ -106,11 +106,11 @@ public final class NfiUiRenderer {
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill);
     }
 
-    public static void divider(GuiGraphics graphics, int x, int y, int width) {
+    public static void divider(GuiGraphicsExtractor graphics, int x, int y, int width) {
         graphics.fill(x, y, x + width, y + 1, DIVIDER);
     }
 
-    public static void sectionHeader(GuiGraphics graphics, Font font, Component value,
+    public static void sectionHeader(GuiGraphicsExtractor graphics, Font font, Component value,
                                      int x, int y, int width, int height, boolean hovered, boolean active) {
         int textColor = controlTextColor(active);
         text(graphics, font, value, x + 4, y + (height - font.lineHeight) / 2, textColor);
@@ -119,7 +119,7 @@ public final class NfiUiRenderer {
         if (lineX < x + width - 4) graphics.fill(lineX, y + height / 2, x + width - 4, y + height / 2 + 1, lineColor);
     }
 
-    public static void control(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void control(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                boolean hovered, boolean active, boolean selected) {
         int border = !active ? CONTROL_BORDER_DISABLED : hovered ? CONTROL_BORDER_HOVER : CONTROL_BORDER;
         int fill = !active ? CONTROL_FILL_DISABLED : hovered ? theme.accent : theme.control;
@@ -130,7 +130,7 @@ public final class NfiUiRenderer {
     }
 
     /** Right half of a joined control. Its left edge is the single shared divider. */
-    public static void dropdownTrigger(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void dropdownTrigger(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                        boolean hovered, boolean active) {
         int border = !active ? CONTROL_BORDER_DISABLED : hovered ? CONTROL_BORDER_HOVER : CONTROL_BORDER;
         int fill = !active ? CONTROL_FILL_DISABLED : hovered ? theme.accent : theme.control;
@@ -139,7 +139,7 @@ public final class NfiUiRenderer {
         graphics.fill(x + 1, y + 2, x + width - 2, y + 3, CONTROL_INNER_SHADOW);
     }
 
-    public static void primaryTab(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void primaryTab(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                   boolean hovered, boolean active, boolean selected,
         boolean first, boolean last, int groupWidth) {
         if (width <= 0 || height <= 0) return;
@@ -152,7 +152,7 @@ public final class NfiUiRenderer {
         }
     }
 
-    public static void segmentedTab(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void segmentedTab(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                     boolean hovered, boolean active, boolean selected,
         boolean first, boolean last, int groupWidth) {
         if (width <= 0 || height <= 0) return;
@@ -177,12 +177,12 @@ public final class NfiUiRenderer {
         }
     }
 
-    public static void valueWell(GuiGraphics graphics, int x, int y, int width, int height) {
+    public static void valueWell(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         graphics.fill(x, y, x + width, y + height, CONTROL_BORDER_DISABLED);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, theme.well);
     }
 
-    public static void slider(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void slider(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                               double value, boolean hovered, boolean active) {
         control(graphics, x, y, width, height, hovered, active, false);
         valueWell(graphics, x + 3, y + 3, width - 6, height - 6);

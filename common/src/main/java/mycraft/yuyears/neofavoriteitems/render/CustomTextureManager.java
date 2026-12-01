@@ -5,7 +5,7 @@ import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.io.IOException;
@@ -24,7 +24,7 @@ import java.util.Map;
 public final class CustomTextureManager implements AutoCloseable {
     private final CustomAssetRegistry registry;
     private final Map<String, Loaded> loaded = new HashMap<>();
-    private final Map<ResourceLocation, CustomAssetEntry> entriesByTexture = new HashMap<>();
+    private final Map<Identifier, CustomAssetEntry> entriesByTexture = new HashMap<>();
     private ResourceManager resourceManager;
     private boolean initialized;
 
@@ -63,20 +63,20 @@ public final class CustomTextureManager implements AutoCloseable {
         return new RefreshResult(List.copyOf(entries), List.copyOf(loadedIds), List.copyOf(removed), List.copyOf(rejected));
     }
 
-    public synchronized ResourceLocation resolve(String materialId) {
+    public synchronized Identifier resolve(String materialId) {
         ensureLoaded();
         Loaded texture = loaded.get(materialId);
         return texture == null ? null : texture.location;
     }
 
-    public synchronized TextureRegistry.TextureMetadata metadata(ResourceLocation texture) {
+    public synchronized TextureRegistry.TextureMetadata metadata(Identifier texture) {
         CustomAssetEntry entry = entriesByTexture.get(texture);
         if (entry == null) return null;
         Loaded loadedTexture = loaded.get(entry.id());
         return loadedTexture == null ? null : loadedTexture.metadata;
     }
 
-    public synchronized NativeImage readSource(ResourceLocation texture) {
+    public synchronized NativeImage readSource(Identifier texture) {
         CustomAssetEntry entry = entriesByTexture.get(texture);
         if (entry == null) return null;
         try {
@@ -117,8 +117,8 @@ public final class CustomTextureManager implements AutoCloseable {
                 || (long) width * height > TextureRegistry.MAX_TEXTURE_PIXELS) {
                 throw new IOException("image exceeds 1024px/1048576px limits: " + width + "x" + height);
             }
-            ResourceLocation location = locationFor(entry.id());
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
+            Identifier location = locationFor(entry.id());
+            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
             image = null;
             Loaded loadedTexture = new Loaded(entry, location, new TextureRegistry.TextureMetadata(width, height));
             loaded.put(entry.id(), loadedTexture);
@@ -169,10 +169,10 @@ public final class CustomTextureManager implements AutoCloseable {
         return left.size() == right.size() && left.modifiedMillis() == right.modifiedMillis();
     }
 
-    private static ResourceLocation locationFor(String id) {
+    private static Identifier locationFor(String id) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(id.getBytes(StandardCharsets.UTF_8));
-            return ResourceLocation.fromNamespaceAndPath(
+            return Identifier.fromNamespaceAndPath(
                 NeoFavoriteItemsMod.MOD_ID,
                 "dynamic/custom/" + HexFormat.of().formatHex(hash)
             );
@@ -184,6 +184,6 @@ public final class CustomTextureManager implements AutoCloseable {
     public record RefreshResult(List<CustomAssetEntry> entries, List<String> loaded,
                                 List<String> removed, List<String> rejected) {}
 
-    private record Loaded(CustomAssetEntry entry, ResourceLocation location,
+    private record Loaded(CustomAssetEntry entry, Identifier location,
                           TextureRegistry.TextureMetadata metadata) {}
 }

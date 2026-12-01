@@ -1,14 +1,15 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvas;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvases;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class NfiButton extends Button {
     private static final int DROPDOWN_TRIGGER_WIDTH = 24;
@@ -19,7 +20,7 @@ public final class NfiButton extends Button {
     private boolean firstSegment;
     private boolean lastSegment;
     private int tabGroupWidth;
-    private ResourceLocation icon;
+    private Identifier icon;
     private NfiCanvas canvas;
     private int contentRightInset;
     private boolean embeddedDropdownTrigger;
@@ -39,7 +40,7 @@ public final class NfiButton extends Button {
         this.dropdown = dropdown;
     }
 
-    public void setIcon(ResourceLocation icon) { this.icon = icon; }
+    public void setIcon(Identifier icon) { this.icon = icon; }
     public void setCanvas(NfiCanvas canvas) { this.canvas = canvas; }
     public void setContentRightInset(int inset) { contentRightInset = Math.max(0, inset); }
     public void setEmbeddedDropdownTrigger(boolean embedded) { embeddedDropdownTrigger = embedded; }
@@ -67,7 +68,7 @@ public final class NfiButton extends Button {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         if (plain) {
             NfiUiRenderer.centeredText(graphics, Minecraft.getInstance().font, getMessage(),
                 getX() + getWidth() / 2,
@@ -118,7 +119,7 @@ public final class NfiButton extends Button {
                 Math.max(1, textRight - getX() - 4), getHeight() - 4, contentColor);
         }
         graphics.disableScissor();
-        if (icon != null) graphics.blit(icon, getX() + (getWidth() - 16) / 2, getY() + 2, 0, 0, 16, 16, 16, 16);
+        if (icon != null) graphics.blit(RenderPipelines.GUI_TEXTURED, icon, getX() + (getWidth() - 16) / 2, getY() + 2, 0, 0, 16, 16, 16, 16);
         if (dropdown) {
             NfiCanvases.DROPDOWN.render(graphics, getX() + getWidth() - DROPDOWN_TRIGGER_WIDTH,
                 getY(), DROPDOWN_TRIGGER_WIDTH, getHeight(), NfiUiRenderer.controlTextColor(active));

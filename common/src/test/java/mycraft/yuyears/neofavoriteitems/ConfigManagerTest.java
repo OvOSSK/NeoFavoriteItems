@@ -328,10 +328,20 @@ class ConfigManagerTest {
             StandardCharsets.UTF_8
         );
 
+        Files.writeString(
+            configDir.resolve(NeoFavoriteItemsConstants.CLIENT_LOGIC_CONFIG_FILE_NAME),
+            """
+            [feedback]
+            uiTheme = "DARK"
+            """,
+            StandardCharsets.UTF_8
+        );
+
         ConfigManager manager = ConfigManager.getInstance();
         manager.initialize(configDir);
 
         assertFalse(manager.getConfig().general.autoUnlockEmptySlots);
+        assertEquals("DARK", manager.getConfig().feedback.uiTheme);
         assertFalse(Files.exists(configDir.resolve(NeoFavoriteItemsConstants.CONFIG_FILE_NAME)));
     }
 }

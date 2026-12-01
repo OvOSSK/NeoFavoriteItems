@@ -4,7 +4,7 @@ import mycraft.yuyears.neofavoriteitems.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class ClientInteractionFeedback {
     private ClientInteractionFeedback() {}
@@ -14,7 +14,7 @@ public final class ClientInteractionFeedback {
         Minecraft minecraft = Minecraft.getInstance();
         if (!feedback.playSoundFeedback || minecraft == null) return;
 
-        ResourceLocation id = ResourceLocation.tryParse(feedback.feedbackSound);
+        Identifier id = Identifier.tryParse(feedback.feedbackSound);
         if (id == null) return;
 
         BuiltInRegistries.SOUND_EVENT.getOptional(id).ifPresent(sound ->

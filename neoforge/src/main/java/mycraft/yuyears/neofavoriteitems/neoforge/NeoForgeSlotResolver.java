@@ -1,13 +1,13 @@
 package mycraft.yuyears.neofavoriteitems.neoforge;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
 
 import java.lang.reflect.Field;
 
@@ -39,27 +39,28 @@ public final class NeoForgeSlotResolver {
         if (resolvedSlot.container == inventory) {
             return resolvedSlot.getContainerSlot();
         }
-        if (resolvedSlot instanceof SlotItemHandler itemHandlerSlot) {
-            return resolveHandlerInventoryIndex(
-                itemHandlerSlot.getItemHandler(),
-                itemHandlerSlot.getContainerSlot(),
-                inventory
-            );
+        if (resolvedSlot instanceof ResourceHandlerSlot handlerSlot) {
+            return resolveHandlerInventoryIndex(handlerSlot.getResourceHandler(), handlerSlot.getSlotIndex(), inventory);
         }
         return -1;
     }
 
-    private static int resolveHandlerInventoryIndex(IItemHandler handler, int slot, Inventory inventory) {
-        if (handler instanceof InvWrapper invWrapper) {
-            Container container = invWrapper.getInv();
-            return container == inventory ? slot : -1;
-        }
-        if (handler instanceof RangedWrapper rangedWrapper) {
-            Object compose = readField(rangedWrapper, "compose");
-            Integer minSlot = readIntField(rangedWrapper, "minSlot");
-            if (compose instanceof IItemHandler nestedHandler && minSlot != null) {
-                return resolveHandlerInventoryIndex(nestedHandler, minSlot + slot, inventory);
+    private static int resolveHandlerInventoryIndex(ResourceHandler<?> handler, int slot, Inventory inventory) {
+        while (handler instanceof RangedResourceHandler<?> range) {
+            Object start = readField(range, "start");
+            Object delegate = readField(range, "delegate");
+            if (!(start instanceof Integer offset) || !(delegate instanceof java.util.function.Supplier<?> supplier)
+                || !(supplier.get() instanceof ResourceHandler<?> parent) || parent == handler) {
+                return -1;
             }
+            slot += offset;
+            handler = parent;
+        }
+        if (handler == PlayerInventoryWrapper.of(inventory)) {
+            return slot;
+        }
+        if (slot == 0 && handler instanceof WrappedInventorySlot wrapper && wrapper.neoFavoriteItems$container() == inventory) {
+            return wrapper.neoFavoriteItems$inventoryIndex();
         }
         return -1;
     }
@@ -106,8 +107,4 @@ public final class NeoForgeSlotResolver {
         return null;
     }
 
-    private static Integer readIntField(Object target, String name) {
-        Object value = readField(target, name);
-        return value instanceof Integer integer ? integer : null;
-    }
 }

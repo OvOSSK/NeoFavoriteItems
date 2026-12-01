@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.fabric;
 
+import net.minecraft.server.permissions.Permissions;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
 import mycraft.yuyears.neofavoriteitems.ConfigManager;
@@ -13,7 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashSet;
@@ -23,15 +24,15 @@ public final class FabricFavoriteNetworking {
     private FabricFavoriteNetworking() {}
 
     public static void registerCommonPayloads() {
-        PayloadTypeRegistry.playC2S().register(ToggleFavoritePayload.TYPE, ToggleFavoritePayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(RequestFavoriteSyncPayload.TYPE, RequestFavoriteSyncPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(BypassKeyStatePayload.TYPE, BypassKeyStatePayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(HotbarRowSwapPayload.TYPE, HotbarRowSwapPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(RequestServerConfigPayload.TYPE, RequestServerConfigPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(UpdateServerConfigPayload.TYPE, UpdateServerConfigPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(SyncFavoritesPayload.TYPE, SyncFavoritesPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(SyncFavoriteChangesPayload.TYPE, SyncFavoriteChangesPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(ServerConfigStatusPayload.TYPE, ServerConfigStatusPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ToggleFavoritePayload.TYPE, ToggleFavoritePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(RequestFavoriteSyncPayload.TYPE, RequestFavoriteSyncPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(BypassKeyStatePayload.TYPE, BypassKeyStatePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(HotbarRowSwapPayload.TYPE, HotbarRowSwapPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(RequestServerConfigPayload.TYPE, RequestServerConfigPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(UpdateServerConfigPayload.TYPE, UpdateServerConfigPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SyncFavoritesPayload.TYPE, SyncFavoritesPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SyncFavoriteChangesPayload.TYPE, SyncFavoriteChangesPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ServerConfigStatusPayload.TYPE, ServerConfigStatusPayload.STREAM_CODEC);
     }
 
     public static void registerServerReceivers() {
@@ -69,7 +70,7 @@ public final class FabricFavoriteNetworking {
         ServerPlayNetworking.registerGlobalReceiver(UpdateServerConfigPayload.TYPE, (payload, context) ->
             context.server().execute(() -> {
                 ServerPlayer player = context.player();
-                if (player.hasPermissions(2)) {
+                if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                     payload.rules().applyTo(ConfigManager.getInstance().getConfig());
                     ConfigManager.getInstance().saveServerConfig();
                 }
@@ -148,7 +149,7 @@ public final class FabricFavoriteNetworking {
 
     public static void sendFullSync(ServerPlayer player) {
         if (!canSendTo(player, SyncFavoritesPayload.TYPE)) {
-            DebugLogger.debug("Fabric full sync skipped: client_receiver_unavailable player={}", player.getGameProfile().getName());
+            DebugLogger.debug("Fabric full sync skipped: client_receiver_unavailable player={}", player.getGameProfile().name());
             return;
         }
         ServerPlayNetworking.send(player, createFullSyncPayload(player));
@@ -156,7 +157,7 @@ public final class FabricFavoriteNetworking {
 
     private static void sendIncrementalSync(ServerPlayer player, SyncFavoriteChangesPayload payload) {
         if (!canSendTo(player, SyncFavoriteChangesPayload.TYPE)) {
-            DebugLogger.debug("Fabric incremental sync skipped: client_receiver_unavailable player={}", player.getGameProfile().getName());
+            DebugLogger.debug("Fabric incremental sync skipped: client_receiver_unavailable player={}", player.getGameProfile().name());
             return;
         }
         ServerPlayNetworking.send(player, payload);
@@ -168,7 +169,7 @@ public final class FabricFavoriteNetworking {
 
     private static void sendServerConfigStatus(ServerPlayer player) {
         if (!canSendTo(player, ServerConfigStatusPayload.TYPE)) return;
-        boolean allowed = player.hasPermissions(2);
+        boolean allowed = player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
         ServerPlayNetworking.send(player, new ServerConfigStatusPayload(
             allowed, allowed ? ServerRulesSnapshot.from(ConfigManager.getInstance().getConfig()) : null
         ));
@@ -176,7 +177,7 @@ public final class FabricFavoriteNetworking {
 
     public record ToggleFavoritePayload(int inventoryIndex) implements CustomPacketPayload {
         public static final Type<ToggleFavoritePayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "toggle_favorite")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "toggle_favorite")
         );
         public static final StreamCodec<FriendlyByteBuf, ToggleFavoritePayload> STREAM_CODEC =
             StreamCodec.of(ToggleFavoritePayload::write, ToggleFavoritePayload::read);
@@ -198,7 +199,7 @@ public final class FabricFavoriteNetworking {
     public record RequestFavoriteSyncPayload() implements CustomPacketPayload {
         public static final RequestFavoriteSyncPayload INSTANCE = new RequestFavoriteSyncPayload();
         public static final Type<RequestFavoriteSyncPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_favorite_sync")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_favorite_sync")
         );
         public static final StreamCodec<FriendlyByteBuf, RequestFavoriteSyncPayload> STREAM_CODEC =
             StreamCodec.of(RequestFavoriteSyncPayload::write, RequestFavoriteSyncPayload::read);
@@ -218,7 +219,7 @@ public final class FabricFavoriteNetworking {
 
     public record BypassKeyStatePayload(boolean held) implements CustomPacketPayload {
         public static final Type<BypassKeyStatePayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "bypass_key_state")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "bypass_key_state")
         );
         public static final StreamCodec<FriendlyByteBuf, BypassKeyStatePayload> STREAM_CODEC =
             StreamCodec.of(BypassKeyStatePayload::write, BypassKeyStatePayload::read);
@@ -239,7 +240,7 @@ public final class FabricFavoriteNetworking {
 
     public record HotbarRowSwapPayload(int rowIndex, int columnMask) implements CustomPacketPayload {
         public static final Type<HotbarRowSwapPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_row_swap")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_row_swap")
         );
         public static final StreamCodec<FriendlyByteBuf, HotbarRowSwapPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
@@ -258,7 +259,7 @@ public final class FabricFavoriteNetworking {
     public record RequestServerConfigPayload() implements CustomPacketPayload {
         public static final RequestServerConfigPayload INSTANCE = new RequestServerConfigPayload();
         public static final Type<RequestServerConfigPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_server_config")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_server_config")
         );
         public static final StreamCodec<FriendlyByteBuf, RequestServerConfigPayload> STREAM_CODEC =
             StreamCodec.of((buffer, payload) -> {}, buffer -> INSTANCE);
@@ -267,7 +268,7 @@ public final class FabricFavoriteNetworking {
 
     public record UpdateServerConfigPayload(ServerRulesSnapshot rules) implements CustomPacketPayload {
         public static final Type<UpdateServerConfigPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "update_server_config")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "update_server_config")
         );
         public static final StreamCodec<FriendlyByteBuf, UpdateServerConfigPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> payload.rules.write(buffer),
@@ -278,7 +279,7 @@ public final class FabricFavoriteNetworking {
 
     public record ServerConfigStatusPayload(boolean allowed, ServerRulesSnapshot rules) implements CustomPacketPayload {
         public static final Type<ServerConfigStatusPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "server_config_status")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "server_config_status")
         );
         public static final StreamCodec<FriendlyByteBuf, ServerConfigStatusPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
@@ -295,7 +296,7 @@ public final class FabricFavoriteNetworking {
 
     public record SyncFavoritesPayload(long revision, Set<Integer> favoriteSlots) implements CustomPacketPayload {
         public static final Type<SyncFavoritesPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorites")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorites")
         );
         public static final StreamCodec<FriendlyByteBuf, SyncFavoritesPayload> STREAM_CODEC =
             StreamCodec.of(SyncFavoritesPayload::write, SyncFavoritesPayload::read);
@@ -326,7 +327,7 @@ public final class FabricFavoriteNetworking {
 
     public record SyncFavoriteChangesPayload(long revision, Set<Integer> addedSlots, Set<Integer> removedSlots) implements CustomPacketPayload {
         public static final Type<SyncFavoriteChangesPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorite_changes")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorite_changes")
         );
         public static final StreamCodec<FriendlyByteBuf, SyncFavoriteChangesPayload> STREAM_CODEC =
             StreamCodec.of(SyncFavoriteChangesPayload::write, SyncFavoriteChangesPayload::read);

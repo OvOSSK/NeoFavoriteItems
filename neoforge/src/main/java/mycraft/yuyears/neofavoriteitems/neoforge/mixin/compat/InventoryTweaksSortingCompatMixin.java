@@ -30,7 +30,7 @@ public abstract class InventoryTweaksSortingCompatMixin {
 
         int originalLockCount = lockedSlots.size();
         int addedLockCount = 0;
-        for (int favoriteSlot : InventorySortingCompatService.favoriteSlotsForPlayerSort(player.getInventory(), 0, player.getInventory().items.size())) {
+        for (int favoriteSlot : InventorySortingCompatService.favoriteSlotsForPlayerSort(player.getInventory(), 0, player.getInventory().getNonEquipmentItems().size())) {
             if (!lockedSlots.contains(favoriteSlot)) {
                 lockedSlots.add(favoriteSlot);
                 addedLockCount++;

@@ -20,7 +20,7 @@ public final class HudSlotProbe {
 
     public static Optional<LogicalSlotIndex> resolve(Player player, ItemStack renderedStack) {
         if (player == null || renderedStack == null || renderedStack.isEmpty()) return Optional.empty();
-        return resolve(player.getInventory().items, renderedStack);
+        return resolve(player.getInventory().getNonEquipmentItems(), renderedStack);
     }
 
     static Optional<LogicalSlotIndex> resolve(List<ItemStack> inventory, ItemStack renderedStack) {

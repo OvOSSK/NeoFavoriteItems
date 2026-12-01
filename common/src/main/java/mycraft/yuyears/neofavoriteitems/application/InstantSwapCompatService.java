@@ -1,6 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.application;
 
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 
 import java.util.List;
 import java.util.Optional;
@@ -104,7 +104,7 @@ public final class InstantSwapCompatService {
 
         return switch (operation) {
             case SWAP -> Optional.of(new OperationPlan(
-                List.of(new PlannedClick(targetMenuSlot, hotbarInventorySlot, ClickType.SWAP)),
+                List.of(new PlannedClick(targetMenuSlot, hotbarInventorySlot, ContainerInput.SWAP)),
                 List.of(targetInventorySlot, hotbarInventorySlot),
                 List.of(targetMenuSlot, hotbarMenuSlot)
             ));
@@ -115,7 +115,7 @@ public final class InstantSwapCompatService {
                 }
                 yield Optional.of(new OperationPlan(
                     java.util.Arrays.stream(slots)
-                        .mapToObj(slot -> new PlannedClick(slot, 0, ClickType.PICKUP))
+                        .mapToObj(slot -> new PlannedClick(slot, 0, ContainerInput.PICKUP))
                         .toList(),
                     List.of(targetInventorySlot, hotbarInventorySlot),
                     List.of(targetMenuSlot, hotbarMenuSlot)
@@ -128,10 +128,10 @@ public final class InstantSwapCompatService {
                 }
                 yield Optional.of(new OperationPlan(
                     List.of(
-                        new PlannedClick(hotbarMenuSlot, 0, ClickType.PICKUP),
-                        new PlannedClick(auxiliaryMenuSlot, 0, ClickType.PICKUP),
-                        new PlannedClick(targetMenuSlot, 0, ClickType.PICKUP),
-                        new PlannedClick(hotbarMenuSlot, 0, ClickType.PICKUP)
+                        new PlannedClick(hotbarMenuSlot, 0, ContainerInput.PICKUP),
+                        new PlannedClick(auxiliaryMenuSlot, 0, ContainerInput.PICKUP),
+                        new PlannedClick(targetMenuSlot, 0, ContainerInput.PICKUP),
+                        new PlannedClick(hotbarMenuSlot, 0, ContainerInput.PICKUP)
                     ),
                     List.of(targetInventorySlot, hotbarInventorySlot, auxiliaryInventorySlot),
                     List.of(targetMenuSlot, hotbarMenuSlot, auxiliaryMenuSlot)
@@ -180,9 +180,9 @@ public final class InstantSwapCompatService {
         HOTBAR_STASH
     }
 
-    public record PlannedClick(int slotId, int button, ClickType clickType) {
-        boolean matches(int actualSlotId, int actualButton, ClickType actualClickType) {
-            return slotId == actualSlotId && button == actualButton && clickType == actualClickType;
+    public record PlannedClick(int slotId, int button, ContainerInput clickType) {
+        boolean matches(int actualSlotId, int actualButton, ContainerInput actualContainerInput) {
+            return slotId == actualSlotId && button == actualButton && clickType == actualContainerInput;
         }
     }
 

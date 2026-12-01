@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.neoforge;
 
+import net.minecraft.server.permissions.Permissions;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsConstants;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
@@ -14,8 +15,9 @@ import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
@@ -47,8 +49,8 @@ public final class NeoForgeFavoriteNetworking {
     public static void configureClient() {
         ServerConfigAccess.configureClient(
             () -> hasServerChannel(RequestServerConfigPayload.TYPE.id()),
-            () -> PacketDistributor.sendToServer(RequestServerConfigPayload.INSTANCE),
-            rules -> PacketDistributor.sendToServer(new UpdateServerConfigPayload(rules))
+            () -> ClientPacketDistributor.sendToServer(RequestServerConfigPayload.INSTANCE),
+            rules -> ClientPacketDistributor.sendToServer(new UpdateServerConfigPayload(rules))
         );
     }
 
@@ -57,7 +59,7 @@ public final class NeoForgeFavoriteNetworking {
             DebugLogger.debug("NeoForge toggle packet not sent: server_channel_unavailable inventoryIndex={}", inventoryIndex);
             return false;
         }
-        PacketDistributor.sendToServer(new ToggleFavoritePayload(inventoryIndex));
+        ClientPacketDistributor.sendToServer(new ToggleFavoritePayload(inventoryIndex));
         DebugLogger.debug("NeoForge sent toggle favorite packet: inventoryIndex={}", inventoryIndex);
         return true;
     }
@@ -67,7 +69,7 @@ public final class NeoForgeFavoriteNetworking {
             DebugLogger.debug("NeoForge bypass key state packet not sent: server_channel_unavailable held={}", held);
             return;
         }
-        PacketDistributor.sendToServer(new BypassKeyStatePayload(held));
+        ClientPacketDistributor.sendToServer(new BypassKeyStatePayload(held));
         DebugLogger.debug("NeoForge sent bypass key state: held={}", held);
     }
 
@@ -81,7 +83,7 @@ public final class NeoForgeFavoriteNetworking {
         if (!hasServerChannel(PrepareInstantSwapPayload.TYPE.id())) {
             return false;
         }
-        PacketDistributor.sendToServer(new PrepareInstantSwapPayload(
+        ClientPacketDistributor.sendToServer(new PrepareInstantSwapPayload(
             operation,
             containerId,
             targetMenuSlot,
@@ -93,25 +95,25 @@ public final class NeoForgeFavoriteNetworking {
 
     public static void completeInstantSwap() {
         if (hasServerChannel(CompleteInstantSwapPayload.TYPE.id())) {
-            PacketDistributor.sendToServer(CompleteInstantSwapPayload.INSTANCE);
+            ClientPacketDistributor.sendToServer(CompleteInstantSwapPayload.INSTANCE);
         }
     }
 
     public static void moveCreativeFavoritePairs(int[] slotPairs) {
         if (hasServerChannel(MoveCreativeFavoritePairsPayload.TYPE.id())) {
-            PacketDistributor.sendToServer(new MoveCreativeFavoritePairsPayload(slotPairs.clone(), false));
+            ClientPacketDistributor.sendToServer(new MoveCreativeFavoritePairsPayload(slotPairs.clone(), false));
         }
     }
 
     public static void executeCreativeSwapPairs(int[] slotPairs) {
         if (hasServerChannel(MoveCreativeFavoritePairsPayload.TYPE.id())) {
-            PacketDistributor.sendToServer(new MoveCreativeFavoritePairsPayload(slotPairs.clone(), true));
+            ClientPacketDistributor.sendToServer(new MoveCreativeFavoritePairsPayload(slotPairs.clone(), true));
         }
     }
 
     public static void sendFullSync(ServerPlayer player) {
         if (!canSendTo(player, SyncFavoritesPayload.TYPE.id())) {
-            DebugLogger.debug("NeoForge full sync skipped: client_channel_unavailable player={}", player.getGameProfile().getName());
+            DebugLogger.debug("NeoForge full sync skipped: client_channel_unavailable player={}", player.getGameProfile().name());
             return;
         }
         PacketDistributor.sendToPlayer(player, createFullSyncPayload(player));
@@ -126,7 +128,7 @@ public final class NeoForgeFavoriteNetworking {
             DebugLogger.debug("NeoForge full sync request not sent: server_channel_unavailable");
             return;
         }
-        PacketDistributor.sendToServer(RequestFavoriteSyncPayload.INSTANCE);
+        ClientPacketDistributor.sendToServer(RequestFavoriteSyncPayload.INSTANCE);
         DebugLogger.debug("NeoForge requested full favorite sync");
     }
 
@@ -139,10 +141,10 @@ public final class NeoForgeFavoriteNetworking {
     }
 
     public static void sendHotbarRowSwap(int rowIndex, int columnMask) {
-        PacketDistributor.sendToServer(new HotbarRowSwapPayload(rowIndex, columnMask));
+        ClientPacketDistributor.sendToServer(new HotbarRowSwapPayload(rowIndex, columnMask));
     }
 
-    private static boolean hasServerChannel(ResourceLocation payloadId) {
+    private static boolean hasServerChannel(Identifier payloadId) {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.getConnection() != null
             && NetworkRegistry.hasChannel(minecraft.getConnection().getConnection(), ConnectionProtocol.PLAY, payloadId);
@@ -150,7 +152,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record ToggleFavoritePayload(int inventoryIndex) implements CustomPacketPayload {
         public static final Type<ToggleFavoritePayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "toggle_favorite")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "toggle_favorite")
         );
         public static final StreamCodec<FriendlyByteBuf, ToggleFavoritePayload> STREAM_CODEC =
             StreamCodec.of(ToggleFavoritePayload::write, ToggleFavoritePayload::read);
@@ -186,7 +188,7 @@ public final class NeoForgeFavoriteNetworking {
     public record RequestFavoriteSyncPayload() implements CustomPacketPayload {
         public static final RequestFavoriteSyncPayload INSTANCE = new RequestFavoriteSyncPayload();
         public static final Type<RequestFavoriteSyncPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_favorite_sync")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_favorite_sync")
         );
         public static final StreamCodec<FriendlyByteBuf, RequestFavoriteSyncPayload> STREAM_CODEC =
             StreamCodec.of(RequestFavoriteSyncPayload::write, RequestFavoriteSyncPayload::read);
@@ -210,7 +212,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record BypassKeyStatePayload(boolean held) implements CustomPacketPayload {
         public static final Type<BypassKeyStatePayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "bypass_key_state")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "bypass_key_state")
         );
         public static final StreamCodec<FriendlyByteBuf, BypassKeyStatePayload> STREAM_CODEC =
             StreamCodec.of(BypassKeyStatePayload::write, BypassKeyStatePayload::read);
@@ -235,7 +237,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record HotbarRowSwapPayload(int rowIndex, int columnMask) implements CustomPacketPayload {
         public static final Type<HotbarRowSwapPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_row_swap")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_row_swap")
         );
         public static final StreamCodec<FriendlyByteBuf, HotbarRowSwapPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
@@ -267,7 +269,7 @@ public final class NeoForgeFavoriteNetworking {
         int auxiliaryMenuSlot
     ) implements CustomPacketPayload {
         public static final Type<PrepareInstantSwapPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "prepare_instant_swap")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "prepare_instant_swap")
         );
         public static final StreamCodec<FriendlyByteBuf, PrepareInstantSwapPayload> STREAM_CODEC =
             StreamCodec.of(PrepareInstantSwapPayload::write, PrepareInstantSwapPayload::read);
@@ -314,7 +316,7 @@ public final class NeoForgeFavoriteNetworking {
     public record CompleteInstantSwapPayload() implements CustomPacketPayload {
         public static final CompleteInstantSwapPayload INSTANCE = new CompleteInstantSwapPayload();
         public static final Type<CompleteInstantSwapPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "complete_instant_swap")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "complete_instant_swap")
         );
         public static final StreamCodec<FriendlyByteBuf, CompleteInstantSwapPayload> STREAM_CODEC =
             StreamCodec.of(CompleteInstantSwapPayload::write, CompleteInstantSwapPayload::read);
@@ -342,7 +344,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record MoveCreativeFavoritePairsPayload(int[] slotPairs, boolean executeSwap) implements CustomPacketPayload {
         public static final Type<MoveCreativeFavoritePairsPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "move_creative_favorite_pairs")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "move_creative_favorite_pairs")
         );
         public static final StreamCodec<FriendlyByteBuf, MoveCreativeFavoritePairsPayload> STREAM_CODEC =
             StreamCodec.of(MoveCreativeFavoritePairsPayload::write, MoveCreativeFavoritePairsPayload::read);
@@ -387,7 +389,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record SyncFavoritesPayload(long revision, Set<Integer> favoriteSlots) implements CustomPacketPayload {
         public static final Type<SyncFavoritesPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorites")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorites")
         );
         public static final StreamCodec<FriendlyByteBuf, SyncFavoritesPayload> STREAM_CODEC =
             StreamCodec.of(SyncFavoritesPayload::write, SyncFavoritesPayload::read);
@@ -413,7 +415,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record SyncFavoriteChangesPayload(long revision, Set<Integer> addedSlots, Set<Integer> removedSlots) implements CustomPacketPayload {
         public static final Type<SyncFavoriteChangesPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorite_changes")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "sync_favorite_changes")
         );
         public static final StreamCodec<FriendlyByteBuf, SyncFavoriteChangesPayload> STREAM_CODEC =
             StreamCodec.of(SyncFavoriteChangesPayload::write, SyncFavoriteChangesPayload::read);
@@ -461,13 +463,13 @@ public final class NeoForgeFavoriteNetworking {
 
     private static void sendIncrementalSync(ServerPlayer player, SyncFavoriteChangesPayload payload) {
         if (!canSendTo(player, SyncFavoriteChangesPayload.TYPE.id())) {
-            DebugLogger.debug("NeoForge incremental sync skipped: client_channel_unavailable player={}", player.getGameProfile().getName());
+            DebugLogger.debug("NeoForge incremental sync skipped: client_channel_unavailable player={}", player.getGameProfile().name());
             return;
         }
         PacketDistributor.sendToPlayer(player, payload);
     }
 
-    private static boolean canSendTo(ServerPlayer player, ResourceLocation payloadId) {
+    private static boolean canSendTo(ServerPlayer player, Identifier payloadId) {
         return player != null
             && NetworkRegistry.hasChannel(player.connection.getConnection(), ConnectionProtocol.PLAY, payloadId);
     }
@@ -475,7 +477,7 @@ public final class NeoForgeFavoriteNetworking {
     public record RequestServerConfigPayload() implements CustomPacketPayload {
         public static final RequestServerConfigPayload INSTANCE = new RequestServerConfigPayload();
         public static final Type<RequestServerConfigPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_server_config")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "request_server_config")
         );
         public static final StreamCodec<FriendlyByteBuf, RequestServerConfigPayload> STREAM_CODEC =
             StreamCodec.of((buffer, payload) -> {}, buffer -> INSTANCE);
@@ -487,7 +489,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record UpdateServerConfigPayload(ServerRulesSnapshot rules) implements CustomPacketPayload {
         public static final Type<UpdateServerConfigPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "update_server_config")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "update_server_config")
         );
         public static final StreamCodec<FriendlyByteBuf, UpdateServerConfigPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> payload.rules.write(buffer),
@@ -496,7 +498,7 @@ public final class NeoForgeFavoriteNetworking {
         public static void handle(UpdateServerConfigPayload payload, IPayloadContext context) {
             context.enqueueWork(() -> {
                 ServerPlayer player = (ServerPlayer) context.player();
-                if (player.hasPermissions(2)) {
+                if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                     payload.rules.applyTo(ConfigManager.getInstance().getConfig());
                     ConfigManager.getInstance().saveServerConfig();
                 }
@@ -508,7 +510,7 @@ public final class NeoForgeFavoriteNetworking {
 
     public record ServerConfigStatusPayload(boolean allowed, ServerRulesSnapshot rules) implements CustomPacketPayload {
         public static final Type<ServerConfigStatusPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "server_config_status")
+            Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "server_config_status")
         );
         public static final StreamCodec<FriendlyByteBuf, ServerConfigStatusPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
@@ -528,7 +530,7 @@ public final class NeoForgeFavoriteNetworking {
 
     private static void sendServerConfigStatus(ServerPlayer player) {
         if (!canSendTo(player, ServerConfigStatusPayload.TYPE.id())) return;
-        boolean allowed = player.hasPermissions(2);
+        boolean allowed = player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
         PacketDistributor.sendToPlayer(player, new ServerConfigStatusPayload(
             allowed, allowed ? ServerRulesSnapshot.from(ConfigManager.getInstance().getConfig()) : null
         ));

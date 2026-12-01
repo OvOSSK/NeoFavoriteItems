@@ -13,11 +13,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Equipable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.Set;
 import java.util.ArrayList;
@@ -165,13 +166,13 @@ public final class ServerFavoriteService {
         int auxiliaryInventoryIndex = -1;
         if (operation == InstantSwapCompatService.Operation.PICKUP_EXCHANGE
             && (!menu.getCarried().isEmpty()
-                || hotbarIndex != player.getInventory().selected
+                || hotbarIndex != player.getInventory().getSelectedSlot()
                 || (!targetSlot.hasItem() && !hotbarSlot.hasItem()))) {
             return false;
         }
         if (operation == InstantSwapCompatService.Operation.HOTBAR_STASH) {
             if (!menu.getCarried().isEmpty()
-                || hotbarIndex != player.getInventory().selected
+                || hotbarIndex != player.getInventory().getSelectedSlot()
                 || auxiliaryMenuSlot < 0
                 || auxiliaryMenuSlot >= menu.slots.size()) {
                 return false;
@@ -222,7 +223,7 @@ public final class ServerFavoriteService {
         Player player,
         int slotId,
         int button,
-        ClickType clickType
+        ContainerInput clickType
     ) {
         if (!(player instanceof ServerPlayer)) {
             return false;
@@ -418,7 +419,7 @@ public final class ServerFavoriteService {
                 "Server began respawn inventory restore bypass: player={} keepEverything={} keepInventory={} preserveLockedSlotContents={}",
                 newPlayer.getName().getString(),
                 keepEverything,
-                newPlayer.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY),
+                keepsInventory(newPlayer),
                 ConfigManager.getInstance().getConfig().deathBehavior.preserveLockedSlotContents
             );
         }
@@ -431,7 +432,7 @@ public final class ServerFavoriteService {
                 "Server ended respawn inventory restore bypass: player={} keepEverything={} keepInventory={} preserveLockedSlotContents={}",
                 newPlayer.getName().getString(),
                 keepEverything,
-                newPlayer.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY),
+                keepsInventory(newPlayer),
                 ConfigManager.getInstance().getConfig().deathBehavior.preserveLockedSlotContents
             );
         }
@@ -442,9 +443,14 @@ public final class ServerFavoriteService {
             && shouldBypassRespawnInventoryRestore(
                 player.level().isClientSide(),
                 keepEverything,
-                player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY),
+                keepsInventory(player),
                 ConfigManager.getInstance().getConfig().deathBehavior.preserveLockedSlotContents
             );
+    }
+
+    public static boolean keepsInventory(Player player) {
+        return player.level() instanceof net.minecraft.server.level.ServerLevel level
+            && level.getGameRules().get(GameRules.KEEP_INVENTORY);
     }
 
     public static void beginDeathDropPreservation(Player player) {
@@ -513,7 +519,7 @@ public final class ServerFavoriteService {
             && ConfigManager.getInstance().getConfig().deathBehavior.preserveLockedSlotContents;
     }
 
-    public static boolean shouldCancelMenuClick(AbstractContainerMenu menu, Player player, int slotId, int button, ClickType clickType) {
+    public static boolean shouldCancelMenuClick(AbstractContainerMenu menu, Player player, int slotId, int button, ContainerInput clickType) {
         if (player == null || slotId < 0 || slotId >= menu.slots.size()) {
             return false;
         }
@@ -522,7 +528,7 @@ public final class ServerFavoriteService {
         }
         Slot slot = menu.slots.get(slotId);
         int inventoryIndex = resolvePlayerInventoryIndex(slot, player);
-        if (clickType == ClickType.SWAP && shouldCancelSwap(player, inventoryIndex, button, slot.hasItem())) {
+        if (clickType == ContainerInput.SWAP && shouldCancelSwap(player, inventoryIndex, button, slot.hasItem())) {
             DebugLogger.debug(
                 "Server canceled menu swap: player={} inventoryIndex={} slotId={} button={}",
                 player.getName().getString(),
@@ -537,7 +543,7 @@ public final class ServerFavoriteService {
         }
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
-        if (clickType == ClickType.QUICK_MOVE && shouldCancelQuickMoveTarget(player, slot.getItem())) {
+        if (clickType == ContainerInput.QUICK_MOVE && shouldCancelQuickMoveTarget(player, slot.getItem())) {
             DebugLogger.debug(
                 "Server canceled quick move into locked target: player={} sourceInventoryIndex={} slotId={}",
                 player.getName().getString(),
@@ -568,9 +574,9 @@ public final class ServerFavoriteService {
         }
         boolean denied = shouldCancelSwap(
             player,
-            player.getInventory().selected,
+            player.getInventory().getSelectedSlot(),
             40,
-            !player.getInventory().getItem(player.getInventory().selected).isEmpty()
+            !player.getInventory().getItem(player.getInventory().getSelectedSlot()).isEmpty()
         );
         return denied && rejectAndRequestCorrectionSync(player);
     }
@@ -750,27 +756,27 @@ public final class ServerFavoriteService {
             return false;
         }
         Inventory inventory = player.getInventory();
-        if (!isServerPlayerInventoryIndex(inventory, inventory.selected)) {
+        if (!isServerPlayerInventoryIndex(inventory, inventory.getSelectedSlot())) {
             return false;
         }
         if (isInventoryGuardBypassed(player)) {
             return false;
         }
 
-        ItemStack currentStack = inventory.getItem(inventory.selected);
+        ItemStack currentStack = inventory.getItem(inventory.getSelectedSlot());
         if (!currentStack.isEmpty() || incomingStack == null || incomingStack.isEmpty()) {
             return false;
         }
 
         FavoritesManager.getInstance().setPlayer(player.getUUID());
         InteractionDecision decision = InteractionGuardService.getInstance().evaluateIncomingItem(
-            inventory.selected,
+            inventory.getSelectedSlot(),
             InteractionType.QUICK_MOVE,
             isBypassKeyHeld(player),
             true
         );
         return decision.denied()
-            && tryRerouteDeniedIncomingStack(inventory, inventory.selected, currentStack, incomingStack, decision);
+            && tryRerouteDeniedIncomingStack(inventory, inventory.getSelectedSlot(), currentStack, incomingStack, decision);
     }
 
     public static boolean shouldPreventInventoryReceive(Inventory inventory, int inventoryIndex, ItemStack incomingStack) {
@@ -818,7 +824,7 @@ public final class ServerFavoriteService {
 
         return resolveSlotWithRemainingSpace(
             firstSlot,
-            inventory.selected,
+            inventory.getSelectedSlot(),
             slot -> hasRemainingSpaceForItem(inventory, slot, incomingStack),
             slot -> shouldSkipLockedOccupiedSlotForIncomingItem(inventory, slot, incomingStack)
         );
@@ -863,7 +869,7 @@ public final class ServerFavoriteService {
             return true;
         }
 
-        if (player.drop(stackToMove, false) != null) {
+        if (player.drop(stackToMove, false, Prediction.SERVER_ONLY) != null) {
             incomingStack.setCount(0);
             DebugLogger.debug(
                 "Server dropped incoming stack away from locked empty slot: player={} blockedSlot={} reason={}",
@@ -1253,11 +1259,11 @@ public final class ServerFavoriteService {
     }
 
     private static int equipmentInventoryIndexFor(ItemStack stack) {
-        Equipable equipable = Equipable.get(stack);
+        var equipable = stack.get(DataComponents.EQUIPPABLE);
         if (equipable == null) {
             return -1;
         }
-        EquipmentSlot slot = equipable.getEquipmentSlot();
+        EquipmentSlot slot = equipable.slot();
         return switch (slot) {
             case HEAD -> 39;
             case CHEST -> 38;
@@ -1268,7 +1274,7 @@ public final class ServerFavoriteService {
         };
     }
 
-    private static InteractionType toInteractionType(ClickType clickType) {
+    private static InteractionType toInteractionType(ContainerInput clickType) {
         return switch (clickType) {
             case PICKUP, PICKUP_ALL -> InteractionType.CLICK;
             case QUICK_MOVE -> InteractionType.QUICK_MOVE;

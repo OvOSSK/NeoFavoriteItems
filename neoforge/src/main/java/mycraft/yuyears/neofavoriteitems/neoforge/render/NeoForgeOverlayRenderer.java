@@ -1,5 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.neoforge.render;
 
+import org.lwjgl.sdl.SDLMouse;
 import com.mojang.blaze3d.platform.InputConstants;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
@@ -21,7 +22,7 @@ import mycraft.yuyears.neofavoriteitems.render.OverlayRenderPhase;
 import mycraft.yuyears.neofavoriteitems.render.SlotRenderTarget;
 import mycraft.yuyears.neofavoriteitems.render.pipeline.OverlayDrawEngine;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
@@ -30,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -46,7 +46,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMouseButtonPressed(ScreenEvent.MouseButtonPressed.Pre event) {
-        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT && event.getButton() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (event.getButton() != SDLMouse.SDL_BUTTON_LEFT && event.getButton() != SDLMouse.SDL_BUTTON_RIGHT) {
             return;
         }
 
@@ -60,7 +60,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
             );
             Slot slot = findSlotAt(screen, event.getMouseX(), event.getMouseY());
             boolean lockOperation = NeoFavoriteItemsNeoForge.isLockOperationKeyHeld()
-                && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT;
+                && event.getButton() == SDLMouse.SDL_BUTTON_LEFT;
 
             if (!lockOperation) {
                 guardFavoriteSlotClick(event, slot);
@@ -74,7 +74,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMouseDragged(ScreenEvent.MouseDragged.Pre event) {
-        if (event.getMouseButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+        if (event.getMouseButton() == SDLMouse.SDL_BUTTON_LEFT
             && !NeoForgeMouseTweaksBridge.isAvailable()
             && NeoForgeLockOperationStateMachine.INSTANCE.consumeActiveDrag("screen-event-drag")) {
             event.setCanceled(true);
@@ -83,13 +83,13 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMouseButtonReleased(ScreenEvent.MouseButtonReleased.Pre event) {
-        if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT && NeoForgeLockOperationStateMachine.INSTANCE.isActive()) {
+        if (event.getButton() == SDLMouse.SDL_BUTTON_LEFT && NeoForgeLockOperationStateMachine.INSTANCE.isActive()) {
             NeoForgeLockOperationStateMachine.INSTANCE.finish();
             event.setCanceled(true);
             return;
         }
 
-        if ((event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT || event.getButton() == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+        if ((event.getButton() == SDLMouse.SDL_BUTTON_LEFT || event.getButton() == SDLMouse.SDL_BUTTON_RIGHT)
             && event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             Slot slot = findSlotAt(screen, event.getMouseX(), event.getMouseY());
             if (shouldCancelFavoriteSlotInteraction(slot)) {
@@ -126,16 +126,15 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
     }
 
     private boolean hasShiftDown() {
-        long window = Minecraft.getInstance().getWindow().getWindow();
-        return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
-            || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+        return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+            || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
-    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphics graphics) {
+    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
         if (instance != null) instance.renderContainerScreenOverlays(screen, graphics);
     }
 
-    private void renderContainerScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphics context) {
+    private void renderContainerScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphicsExtractor context) {
         boolean isHoldingBypassKey = NeoFavoriteItemsNeoForge.isBypassKeyHeld();
         boolean isHoldingLockOperationKey = NeoFavoriteItemsNeoForge.isLockOperationKeyHeld();
 
@@ -165,11 +164,11 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         drawEngine.render(context);
     }
 
-    public void renderSlotOverlay(GuiGraphics context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
+    public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
         renderSlotOverlay(context, SlotRenderTarget.standard(slotIndex, true, x, y), isHoldingBypassKey, false);
     }
 
-    public void renderSlotOverlay(GuiGraphics context, int x, int y, LogicalSlotIndex slotIndex, boolean hasItem, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
+    public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean hasItem, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
         renderSlotOverlay(
             context,
             SlotRenderTarget.standard(slotIndex, hasItem, x, y),
@@ -178,7 +177,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         );
     }
 
-    private void renderSlotOverlay(GuiGraphics context, SlotRenderTarget target, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
+    private void renderSlotOverlay(GuiGraphicsExtractor context, SlotRenderTarget target, boolean isHoldingBypassKey, boolean isHoldingLockOperationKey) {
         drawEngine.beginFrame();
         submitSlotOverlay(target, isHoldingBypassKey, isHoldingLockOperationKey, OverlayRenderPhase.ALL);
         drawEngine.render(context);
@@ -195,11 +194,11 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         if (profile != null) drawEngine.submit(target, profile, phase);
     }
 
-    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot) {
+    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
         if (instance != null) instance.renderSlotBelowInternal(screen, graphics, slot);
     }
 
-    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot) {
+    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
         if (!isPlayerInventorySlot(slot)) return;
         var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(getContainerSlotIndex(slot));
         if (logicalSlot.isEmpty()) return;
@@ -218,9 +217,9 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         drawEngine.render(graphics);
     }
 
-    public void renderHotbarOverlays(GuiGraphics context) {
+    public void renderHotbarOverlays(GuiGraphicsExtractor context) {
         var client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) {
+        if (client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
@@ -251,15 +250,15 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         HudSlotProbe.clearObserved();
     }
 
-    public static void renderHudSlot(GuiGraphics graphics, Player player, ItemStack stack, int x, int y,
+    public static void renderHudSlot(GuiGraphicsExtractor graphics, Player player, ItemStack stack, int x, int y,
                                      OverlayRenderPhase phase) {
         if (instance != null) instance.renderHudSlotInternal(graphics, player, stack, x, y, phase);
     }
 
-    private void renderHudSlotInternal(GuiGraphics graphics, Player player, ItemStack stack, int x, int y,
+    private void renderHudSlotInternal(GuiGraphicsExtractor graphics, Player player, ItemStack stack, int x, int y,
                                        OverlayRenderPhase phase) {
         var client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) return;
+        if (client.player == null || client.gui.hud.isHidden()) return;
         var logicalSlot = HudSlotProbe.resolve(player, stack);
         if (logicalSlot.isEmpty()) return;
         HudSlotProbe.markObserved(logicalSlot.get(), x, y);
@@ -310,7 +309,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
 
     private Slot invokeScreenFindSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         try {
-            Method method = findMethod(screen.getClass(), "findSlot", double.class, double.class);
+            Method method = findMethod(screen.getClass(), "getHoveredSlot", double.class, double.class);
             if (method == null) {
                 return null;
             }
@@ -328,7 +327,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         }
 
         try {
-            Method method = screen.getClass().getMethod("findSlot", double.class, double.class);
+            Method method = screen.getClass().getMethod("getHoveredSlot", double.class, double.class);
             Object result = method.invoke(screen, mouseX, mouseY);
             return result instanceof Slot slot ? slot : null;
         } catch (ReflectiveOperationException e) {

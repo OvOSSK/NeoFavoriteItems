@@ -10,7 +10,6 @@ import mycraft.yuyears.neofavoriteitems.render.OverlayTextureCatalog;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +19,6 @@ import java.net.SocketAddress;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.minecraft.Util;
 
 public final class PlatformFavoriteSupport {
     private static UUID activeClientPlayerId;
@@ -72,7 +70,7 @@ public final class PlatformFavoriteSupport {
         if (Minecraft.getInstance().gameDirectory != null) root = Minecraft.getInstance().gameDirectory.toPath();
         if (root == null) return;
         Path directory = root.resolve(NeoFavoriteItemsConstants.CUSTOM_ASSETS_DIRECTORY);
-        try { java.nio.file.Files.createDirectories(directory); Util.getPlatform().openPath(directory); }
+        try { java.nio.file.Files.createDirectories(directory); java.awt.Desktop.getDesktop().open(directory.toFile()); }
         catch (java.io.IOException | RuntimeException exception) { DebugLogger.warn("Failed to open custom assets directory: {}", exception.getMessage()); }
     }
 
@@ -180,7 +178,7 @@ public final class PlatformFavoriteSupport {
 
         UUID playerUUID = newPlayer.getUUID();
         FavoritesManager.getStateService().setPlayer(playerUUID);
-        boolean keepInventory = newPlayer.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        boolean keepInventory = ServerFavoriteService.keepsInventory(newPlayer);
         if (keepInventory && originalPlayer != null) {
             ServerFavoriteService.runWithInventoryGuardsBypassed(newPlayer, () ->
                 newPlayer.getInventory().replaceWith(originalPlayer.getInventory())
@@ -280,9 +278,8 @@ public final class PlatformFavoriteSupport {
         String translationKey = isFavorite
             ? "text.neo_favorite_items.slot_marked"
             : "text.neo_favorite_items.slot_unmarked";
-        minecraft.player.displayClientMessage(
-            Component.translatable(translationKey).withStyle(isFavorite ? ChatFormatting.GOLD : ChatFormatting.GRAY),
-            true
+        minecraft.player.sendOverlayMessage(
+            Component.translatable(translationKey).withStyle(isFavorite ? ChatFormatting.GOLD : ChatFormatting.GRAY)
         );
     }
 

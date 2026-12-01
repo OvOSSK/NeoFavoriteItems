@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import mycraft.yuyears.neofavoriteitems.FavoritesManager;
 import mycraft.yuyears.neofavoriteitems.integration.SlotMappingService;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -89,11 +89,11 @@ public final class InventorySortingCompatService {
             && (slot2 - slot1) % 9 == 0;
     }
 
-    public static boolean isLockOperationFallbackDuplicate(Object currentSlotIdentity, Object previousSlotIdentity, ClickType previousClickType, ClickType currentClickType) {
+    public static boolean isLockOperationFallbackDuplicate(Object currentSlotIdentity, Object previousSlotIdentity, ContainerInput previousContainerInput, ContainerInput currentContainerInput) {
         return currentSlotIdentity != null
             && currentSlotIdentity == previousSlotIdentity
-            && previousClickType == ClickType.QUICK_MOVE
-            && currentClickType == ClickType.PICKUP;
+            && previousContainerInput == ContainerInput.QUICK_MOVE
+            && currentContainerInput == ContainerInput.PICKUP;
     }
 
     static int[] mergeLockedSlots(Collection<Integer> favoriteSlots, int startInclusive, int endExclusive, int[] lockedSlots) {

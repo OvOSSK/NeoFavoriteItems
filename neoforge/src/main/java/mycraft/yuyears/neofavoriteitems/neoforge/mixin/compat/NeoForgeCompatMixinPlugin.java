@@ -31,9 +31,6 @@ public class NeoForgeCompatMixinPlugin implements IMixinConfigPlugin {
     
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("SophisticatedSorterCoreUtilsCompatMixin")) {
-            return isModLoaded(SOPHISTICATED_SORTER_MOD_ID);
-        }
         
         if (mixinClassName.endsWith("SophisticatedStorageScreenCompatMixin")) {
             return true;

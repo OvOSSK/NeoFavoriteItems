@@ -1,21 +1,31 @@
 # Neo Favorite Items
 
-`Neo Favorite Items` is a multi-loader inventory favorite/lock mod for Minecraft 1.21.1. It lets players mark their own inventory slots as favorite slots, then uses interaction guards, overlay hints, and persistence to reduce accidental item operations.
+Unofficial Minecraft 26.3 port by OvOSSK. Original project by Yuyears and upstream contributors.
 
-`Neo Favorite Items` 是一个面向 Minecraft 1.21.1 的多加载器物品栏收藏/锁定模组。玩家可以把自己的物品栏槽位标记为收藏槽位，并通过交互拦截、Overlay 提示和数据持久化减少误操作。
+Minecraft 26.3 非官方移植由 OvOSSK 维护，原作及贡献者见上游仓库。
+
+[Upstream / 原仓库](https://github.com/Yuyears/NeoFavoriteItems) · [Port notice / 移植声明](docs/PORT-NOTICE.txt)
+
+`Neo Favorite Items` is a multi-loader inventory favorite/lock mod for Minecraft 26.3. It lets players mark their own inventory slots as favorite slots, then uses interaction guards, overlay hints, and persistence to reduce accidental item operations.
+
+`Neo Favorite Items` 是一个面向 Minecraft 26.3 的多加载器物品栏收藏/锁定模组。玩家可以把自己的物品栏槽位标记为收藏槽位，并通过交互拦截、Overlay 提示和数据持久化减少误操作。
 
 - Mod ID: `neo_favorite_items`
 - Mod ID：`neo_favorite_items`
 - Package: `mycraft.yuyears.neofavoriteitems`
 - 包名：`mycraft.yuyears.neofavoriteitems`
-- Version: `0.0.2`
-- 版本：`0.0.2`
-- Java: 21
-- Java：21
-- Build system: Gradle Kotlin DSL + Architectury Loom
-- 构建系统：Gradle Kotlin DSL + Architectury Loom
-- Supported loaders: Fabric, Forge, NeoForge
-- 支持加载器：Fabric、Forge、NeoForge
+- Version: `0.0.2+mc26.3`
+- 版本：`0.0.2+mc26.3`
+- Java: 25
+- Java：25
+- Build system: Gradle 9.7.1, Fabric Loom, ModDevGradle
+- 构建系统：Gradle 9.7.1, Fabric Loom, ModDevGradle
+- Supported loaders: Fabric and NeoForge
+- 支持加载器：Fabric、NeoForge
+
+NeoForge uses 26.3's transactional item transfer API. The dedicated Sophisticated Sorter adapter from upstream targets its older item-handler API and is omitted on NeoForge 26.3.
+
+NeoForge 版使用 26.3 的事务式物品传输接口。上游的 Sophisticated Sorter 专用适配依赖旧接口，NeoForge 26.3 版未启用该适配。
 
 ## Feature Overview
 
@@ -29,6 +39,8 @@
   - 锁定操作键：`Left Alt`
   - Bypass lock: `Left Control`
   - 旁路键：`Left Control`
+  - Configuration screen: `K`
+  - 配置界面：`K`
 - Favorite state uses a unified logical slot index:
 - 收藏状态使用统一逻辑槽位索引：
   - `0..8`: hotbar
@@ -59,10 +71,6 @@
 - 槽位级守卫还覆盖 `safeInsert`、`safeTake`、`remove` 和 `set` 等标准 `Slot` API，因此使用 Minecraft 槽位语义的自定义菜单无需逐个界面适配也能受到保护。
 - When an external block tries to place an item into a locked empty selected slot, the server reroutes the item to an empty unlocked hotbar slot, then an empty unlocked main-inventory slot, and finally drops it if no safe slot exists.
 - 当外部方块尝试把物品放入已锁定的空当前槽时，服务端会先改放到空且未锁定的快捷栏槽，再改放到空且未锁定的主背包槽；若都没有可用位置，则把物品掉落到地上。
-- Forge/NeoForge item-handler wrappers for player inventory no longer hide locked stacks from read APIs, so custom GUIs such as JustDireThings still render the actual player items while extraction, insertion, and direct writes remain guarded.
-- Forge/NeoForge 的玩家背包 item-handler 包装器不再在读取 API 中隐藏锁定物品，因此 JustDireThings 等自定义 GUI 仍会显示真实玩家物品，同时提取、放入和直接写入仍会被拦截。
-- Forge/NeoForge slot resolution also recognizes player slots exposed as `SlotItemHandler(InvWrapper/RangedWrapper)`, enabling overlays and early click guards in item-handler-backed GUIs.
-- Forge/NeoForge 的槽位解析也能识别以 `SlotItemHandler(InvWrapper/RangedWrapper)` 暴露的玩家槽位，因此基于 item handler 的 GUI 中也会渲染 Overlay 并提前拦截点击。
 - AE2 terminal `MOVE_REGION` is handled through AE2's shared menu abstractions when AE2 is present, covering space-left-click transfers without adapting each terminal screen separately.
 - 安装 AE2 时，AE2 终端的 `MOVE_REGION` 会通过 AE2 公共菜单抽象层处理，覆盖空格+左键转移，而不需要逐个终端界面适配。
 - Inventory sorting compatibility uses each sorter mod's own locked-slot concept when available: Quark and Inventory Tweaks ReFoxed receive favorite player-inventory slots as sorting-locked slots so sorting skips them instead of clearing or reordering them.
@@ -71,7 +79,7 @@
 - NeoForge 上的 Better Experience 一键存储只跳过已锁玩家背包来源 stack，附近容器搜索和目标放入逻辑保持该模组原样。
 - NeoForge Quark hotbar changer swaps are handled separately from sorting: when Quark's `Z` hotbar switch exchanges hotbar slots with main-inventory rows, the item exchange bypasses the generic lock guard and the favorite state moves with the exchanged stack.
 - NeoForge 的 Quark 快捷栏切换会与排序分开处理：当 Quark 的 `Z` 键快捷栏切换在快捷栏与主背包行之间交换物品时，该物品交换会绕过通用锁槽守卫，并让收藏状态跟随被交换的物品移动。
-- Mouse Tweaks-style drag clicks are supported on all three loaders. The compatibility layer borrows Mouse Tweaks' slot-enter detection, then routes newly entered player-inventory slots to NeoFavoriteItems' own lock toggle path instead of Mouse Tweaks' click semantics.
+- Mouse Tweaks-style drag clicks are supported on both loaders. The compatibility layer borrows Mouse Tweaks' slot-enter detection, then routes newly entered player-inventory slots to NeoFavoriteItems' own lock toggle path instead of Mouse Tweaks' click semantics.
 - 三个平台均支持 Mouse Tweaks 风格的拖动点击。兼容层只借用 Mouse Tweaks 的槽位进入检测，然后把新进入的玩家背包槽交给 NeoFavoriteItems 自己的锁定切换路径，而不是执行 Mouse Tweaks 的点击语义。
 - On NeoForge, the normal `AbstractContainerScreen` fallback for Mouse Tweaks simulated clicks remains active alongside the dedicated Sophisticated screen path. Both paths now reuse slot-location helpers rather than Mouse Tweaks' event flow, which preserves vanilla GUI drag-lock toggling while keeping the Sophisticated empty-slot fix.
 - 在 NeoForge 上，普通 `AbstractContainerScreen` 的 Mouse Tweaks 模拟点击 fallback 会与 Sophisticated 专用路径同时保留：两条路径现在都只复用槽位定位 helper，而不依赖 Mouse Tweaks 的事件流，这样既能维持原版 GUI 的拖拽锁定切换，也不会回退 Sophisticated 空槽修复。
@@ -128,8 +136,6 @@
 │                平台无关代码、配置、状态、持久化、渲染抽象和资源
 ├─ fabric/       Fabric entrypoints, networking, mixins, key bindings, rendering adapters
 │                Fabric 入口、网络、Mixin、按键和渲染适配
-├─ forge/        Forge entrypoint, networking, mixins, events, key bindings, rendering adapters
-│                Forge 入口、网络、Mixin、事件、按键和渲染适配
 ├─ neoforge/     NeoForge entrypoint, networking, mixins, events, key bindings, rendering adapters
 │                NeoForge 入口、网络、Mixin、事件、按键和渲染适配
 ├─ gradle/       Gradle Wrapper
@@ -170,48 +176,41 @@ Third-party soft-compatibility mixins live under each loader's `mixin/compat` pa
 ```powershell
 # Build all loaders
 # 构建所有加载器
-.\gradle.bat build
+.\gradlew.bat build
 
 # Build one loader
 # 单独构建
-.\gradle.bat :fabric:build
-.\gradle.bat :forge:build
-.\gradle.bat :neoforge:build
+.\gradlew.bat :fabric:build
+.\gradlew.bat :neoforge:build
 
 # Compile Java only
 # 只编译 Java
-.\gradle.bat :common:compileJava :fabric:compileJava :forge:compileJava :neoforge:compileJava
+.\gradlew.bat :common:compileJava :fabric:compileJava :neoforge:compileJava
 ```
 
 Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-1.21.1-fabric-release-0.0.2-build1.jar`
-- `forge/build/libs/neo_favorite_items-1.21.1-forge-release-0.0.2-build1.jar`
-- `neoforge/build/libs/neo_favorite_items-1.21.1-neoforge-release-0.0.2-build1.jar`
+- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2+mc26.3-build1.jar`
+- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2+mc26.3-build1.jar`
 - `build/result/neo_favorite_items-<minecraft>-<loader>-<channel>-<modVersion>-<build>.jar`
 
 `build_number` and `release_channel` are read-only defaults from `gradle.properties` and may be overridden explicitly, for example `-Pbuild_number=build5 -Prelease_channel=dev`. CI supplies its own build number. Gradle never rewrites `gradle.properties`.
 
 `build_number` 和 `release_channel` 从 `gradle.properties` 读取默认值，也可显式覆盖，例如 `-Pbuild_number=build5 -Prelease_channel=dev`。CI 提供自己的构建号。Gradle 不会回写 `gradle.properties`。
 
-The result-copy task uses lazy task-path dependencies so focused commands such as `.\gradle.bat :common:test` work with Gradle configuration-on-demand.
+To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 
-构建结果复制任务使用惰性任务路径依赖，因此 `.\gradle.bat :common:test` 等聚焦命令可在 Gradle configure-on-demand 下正常运行。
-
-`.\gradle.bat` defaults `GRADLE_USER_HOME` to the project-local `.gradle-home` cache. Developers can override it with the `GRADLE_USER_HOME` environment variable, and can override the Gradle installation with `GRADLE_HOME`.
-
-`.\gradle.bat` 默认把 `GRADLE_USER_HOME` 指向项目内 `.gradle-home` 缓存。开发者可通过 `GRADLE_USER_HOME` 环境变量改用本地自定义缓存，也可通过 `GRADLE_HOME` 指定 Gradle 安装。
+单独构建或测试一个模块时，可加 `--configure-on-demand`，只配置相关模块。
 
 ## Development Runs
 
 ## 开发运行
 
 ```powershell
-.\gradle.bat :fabric:runClient
-.\gradle.bat :forge:runClient
-.\gradle.bat :neoforge:runClient
+.\gradlew.bat :fabric:runClient
+.\gradlew.bat :neoforge:runClient
 ```
 
 ## Configuration

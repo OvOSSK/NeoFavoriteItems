@@ -1,6 +1,7 @@
 
 package mycraft.yuyears.neofavoriteitems.neoforge;
 
+import mycraft.yuyears.neofavoriteitems.client.FavoriteKeys;
 import com.mojang.blaze3d.platform.InputConstants;
 import mycraft.yuyears.neofavoriteitems.ConfigManager;
 import mycraft.yuyears.neofavoriteitems.client.NeoFavoriteItemsConfigScreen;
@@ -15,7 +16,7 @@ import mycraft.yuyears.neofavoriteitems.neoforge.render.NeoForgeOverlayRenderer;
 import mycraft.yuyears.neofavoriteitems.application.InstantSwapCompatService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -33,19 +34,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import org.lwjgl.glfw.GLFW;
 
 
 
 @Mod(NeoFavoriteItemsMod.MOD_ID)
 public class NeoFavoriteItemsNeoForge {
-    private static final boolean IS_CLIENT = FMLLoader.getDist().isClient();
+    private static final boolean IS_CLIENT = FMLLoader.getCurrent().getDist().isClient();
     
     private NeoForgeOverlayRenderer overlayRenderer;
 
     public NeoFavoriteItemsNeoForge(IEventBus modBus, ModContainer modContainer) {
         NeoFavoriteItemsMod.getInstance().initialize();
-        ConfigManager.getInstance().initialize(FMLLoader.getGamePath().resolve("config"));
+        ConfigManager.getInstance().initialize(FMLLoader.getCurrent().getGameDir().resolve("config"));
 
         modBus.addListener(this::setup);
         modBus.addListener(this::registerPayloadHandlers);
@@ -134,17 +134,17 @@ public class NeoFavoriteItemsNeoForge {
             lockOperationKey = new net.minecraft.client.KeyMapping(
                 NeoFavoriteItemsConstants.LOCK_OPERATION_KEY_ID,
                 NeoFavoriteItemsConstants.DEFAULT_LOCK_OPERATION_KEY_CODE,
-                NeoFavoriteItemsConstants.KEY_CATEGORY
+                FavoriteKeys.CATEGORY
             );
             bypassLockKey = new net.minecraft.client.KeyMapping(
                 NeoFavoriteItemsConstants.BYPASS_LOCK_KEY_ID,
                 NeoFavoriteItemsConstants.DEFAULT_BYPASS_LOCK_KEY_CODE,
-                NeoFavoriteItemsConstants.KEY_CATEGORY
+                FavoriteKeys.CATEGORY
             );
             configUiKey = new net.minecraft.client.KeyMapping(
                 NeoFavoriteItemsConstants.CONFIG_UI_KEY_ID,
                 NeoFavoriteItemsConstants.DEFAULT_CONFIG_UI_KEY_CODE,
-                NeoFavoriteItemsConstants.KEY_CATEGORY
+                FavoriteKeys.CATEGORY
             );
             
             event.register(lockOperationKey);
@@ -157,7 +157,7 @@ public class NeoFavoriteItemsNeoForge {
             NeoFavoriteItemsMod.getInstance().onClientInitialize();
             NeoForgeFavoriteNetworking.configureClient();
             
-            var gameDirectory = FMLLoader.getGamePath();
+            var gameDirectory = FMLLoader.getCurrent().getGameDir();
             PlatformFavoriteSupport.initializeClient(gameDirectory, false);
             
             // 初始化Overlay渲染器
@@ -167,7 +167,7 @@ public class NeoFavoriteItemsNeoForge {
         public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
             event.registerAbove(
                 VanillaGuiLayers.HOTBAR,
-                ResourceLocation.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_favorites"),
+                Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_favorites"),
                 (guiGraphics, deltaTracker) -> {
                     if (overlayRenderer != null) {
                         overlayRenderer.renderHotbarOverlays(guiGraphics);
@@ -224,7 +224,7 @@ public class NeoFavoriteItemsNeoForge {
         private static boolean matchesKey(net.minecraft.client.KeyMapping mapping, int key) {
             return mapping != null
                 && mapping.getKey() != null
-                && mapping.getKey().getType() == InputConstants.Type.KEYSYM
+                && mapping.getKey().getType() == InputConstants.Type.KEYBOARD
                 && mapping.getKey().getValue() == key;
         }
 
@@ -263,7 +263,7 @@ public class NeoFavoriteItemsNeoForge {
             if (key == null || key == InputConstants.UNKNOWN) {
                 return false;
             }
-            if (key.getType() != InputConstants.Type.KEYSYM) {
+            if (key.getType() != InputConstants.Type.KEYBOARD) {
                 return keyMapping.isDown();
             }
 
@@ -271,7 +271,7 @@ public class NeoFavoriteItemsNeoForge {
             if (minecraft == null || minecraft.getWindow() == null) {
                 return false;
             }
-            return InputConstants.isKeyDown(minecraft.getWindow().getWindow(), key.getValue());
+            return InputConstants.isKeyDown(key.getValue());
         }
 
         private static void logKeyStatesIfChanged() {
@@ -286,7 +286,7 @@ public class NeoFavoriteItemsNeoForge {
         }
 
         private LogicalSlotIndex getHoveredSlot(Minecraft minecraft) {
-            var screen = minecraft.screen;
+            var screen = minecraft.gui.screen();
             if (screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inventoryScreen) {
                 var slot = getHoveredSlotReflectively(inventoryScreen);
                 if (slot != null && slot.container == minecraft.player.getInventory()) {

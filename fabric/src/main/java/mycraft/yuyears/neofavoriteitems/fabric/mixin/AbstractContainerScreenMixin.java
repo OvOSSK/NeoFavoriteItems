@@ -1,14 +1,16 @@
 package mycraft.yuyears.neofavoriteitems.fabric.mixin;
 
+import org.lwjgl.sdl.SDLMouse;
+import net.minecraft.client.input.MouseButtonEvent;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotInteractionHandler;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotResolver;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricMouseTweaksBridge;
 import mycraft.yuyears.neofavoriteitems.fabric.NeoFavoriteItemsFabricClient;
 import mycraft.yuyears.neofavoriteitems.fabric.render.FabricOverlayRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,20 +22,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
-    @Inject(method = "renderSlot", at = @At("HEAD"))
-    private void neoFavoriteItems$renderBelowItem(GuiGraphics graphics, Slot slot, CallbackInfo ci) {
+    @Inject(method = "extractSlot", at = @At("HEAD"))
+    private void neoFavoriteItems$renderBelowItem(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         FabricOverlayRenderer.renderSlotBelow((AbstractContainerScreen<?>)(Object)this, graphics, slot);
     }
 
-    @Inject(method = "renderTooltip", at = @At("HEAD"))
-    private void neoFavoriteItems$renderAboveItem(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    @Inject(method = "extractTooltip", at = @At("HEAD"))
+    private void neoFavoriteItems$renderAboveItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
         FabricOverlayRenderer.renderScreenAbove((AbstractContainerScreen<?>)(Object)this, graphics);
     }
 
     @Unique
-    private static final int neoFavoriteItems$LEFT_BUTTON = 0;
+    private static final int neoFavoriteItems$LEFT_BUTTON = SDLMouse.SDL_BUTTON_LEFT;
     @Shadow
-    private Slot findSlot(double mouseX, double mouseY) {
+    private Slot getHoveredSlot(double mouseX, double mouseY) {
         return null;
     }
 
@@ -43,23 +45,23 @@ public abstract class AbstractContainerScreenMixin {
     private Slot neoFavoriteItems$lastLockSlot;
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$handleMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        Slot slot = findSlot(mouseX, mouseY);
-        if (button == neoFavoriteItems$LEFT_BUTTON && NeoFavoriteItemsFabricClient.isLockOperationKeyHeld()) {
-            if (neoFavoriteItems$beginLockOperation(slot, mouseX, mouseY)) {
+    private void neoFavoriteItems$handleMouseClicked(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        Slot slot = getHoveredSlot(event.x(), event.y());
+        if (event.button() == neoFavoriteItems$LEFT_BUTTON && NeoFavoriteItemsFabricClient.isLockOperationKeyHeld()) {
+            if (neoFavoriteItems$beginLockOperation(slot, event.x(), event.y())) {
                 cir.setReturnValue(true);
             }
             return;
         }
 
-        if (neoFavoriteItems$guardNormalClick(slot, button)) {
+        if (neoFavoriteItems$guardNormalClick(slot, event)) {
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$handleMouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY, CallbackInfoReturnable<Boolean> cir) {
-        if (button != neoFavoriteItems$LEFT_BUTTON || !neoFavoriteItems$lockOperationActive || FabricMouseTweaksBridge.isAvailable()) {
+    private void neoFavoriteItems$handleMouseDragged(MouseButtonEvent event, double dragX, double dragY, CallbackInfoReturnable<Boolean> cir) {
+        if (event.button() != neoFavoriteItems$LEFT_BUTTON || !neoFavoriteItems$lockOperationActive || FabricMouseTweaksBridge.isAvailable()) {
             return;
         }
         if (!NeoFavoriteItemsFabricClient.isLockOperationKeyHeld()) {
@@ -71,8 +73,8 @@ public abstract class AbstractContainerScreenMixin {
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$handleMouseReleased(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (button == neoFavoriteItems$LEFT_BUTTON && neoFavoriteItems$lockOperationActive) {
+    private void neoFavoriteItems$handleMouseReleased(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if (event.button() == neoFavoriteItems$LEFT_BUTTON && neoFavoriteItems$lockOperationActive) {
             neoFavoriteItems$finishLockOperation();
             cir.setReturnValue(true);
         }
@@ -105,14 +107,14 @@ public abstract class AbstractContainerScreenMixin {
     }
 
     @Unique
-    private boolean neoFavoriteItems$guardNormalClick(Slot slot, int button) {
+    private boolean neoFavoriteItems$guardNormalClick(Slot slot, MouseButtonEvent event) {
         neoFavoriteItems$finishLockOperation();
         if (slot == null || !FabricSlotResolver.isPlayerInventorySlot(slot)) {
             return false;
         }
 
-        ClickType clickType = net.minecraft.client.gui.screens.Screen.hasShiftDown() ? ClickType.QUICK_MOVE : ClickType.PICKUP;
-        return FabricSlotInteractionHandler.shouldCancelGuardedInteraction(slot, clickType, button);
+        ContainerInput clickType = event.hasShiftDown() ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
+        return FabricSlotInteractionHandler.shouldCancelGuardedInteraction(slot, clickType, event.button() == SDLMouse.SDL_BUTTON_RIGHT ? 1 : 0);
     }
 
     @Unique
@@ -121,8 +123,8 @@ public abstract class AbstractContainerScreenMixin {
         neoFavoriteItems$lastLockSlot = null;
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$guardFavoriteSlot(Slot slot, int i, int j, ClickType clickType, CallbackInfo ci) {
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
+    private void neoFavoriteItems$guardFavoriteSlot(Slot slot, int i, int j, ContainerInput clickType, CallbackInfo ci) {
         DebugLogger.debug(
             "Fabric slotClicked: slotNull={} slotId={} button={} clickType={} lockOperation={} bypass={}",
             slot == null,
@@ -138,7 +140,7 @@ public abstract class AbstractContainerScreenMixin {
         }
 
         if (NeoFavoriteItemsFabricClient.isLockOperationKeyHeld() && j == 0
-            && (clickType == ClickType.QUICK_MOVE || clickType == ClickType.PICKUP)) {
+            && (clickType == ContainerInput.QUICK_MOVE || clickType == ContainerInput.PICKUP)) {
             DebugLogger.debug(
                 "Fabric slotClicked canceled after lock-operation mouse interception: slotId={} clickType={}",
                 i,
