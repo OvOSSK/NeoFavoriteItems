@@ -12,8 +12,8 @@ Last updated: 2026-09-06
 
 - Port branch: Minecraft `26.3`, Java `25`, Fabric and NeoForge.
 - 移植分支：Minecraft `26.3`、Java `25`、Fabric、NeoForge。
-- Migration branches: `mc/1.20.1`, `mc/1.21.1`, `mc/26.1.2`, `mc/26.3`.
-- 移植分支：`mc/1.20.1`、`mc/1.21.1`、`mc/26.1.2`、`mc/26.3`。
+- Migration branches: `mc/1.20.1`, `mc/1.21.1`, `mc/26.1.2`, `26.3-dev`.
+- 移植分支：`mc/1.20.1`、`mc/1.21.1`、`mc/26.1.2`、`26.3-dev`。
 - Each branch owns mappings, loader versions, Mixin signatures, and resources.
 - 每个分支独立维护映射、加载器版本、Mixin 签名和资源。
 - Port pure rules and tests first; port version-sensitive adapters separately.
