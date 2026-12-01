@@ -60,12 +60,14 @@ public final class FabricSlotInteractionHandler {
     }
 
     public static boolean shouldCancelGuardedInteraction(Slot slot, ContainerInput clickType, int button) {
+        NeoFavoriteItemsFabricClient.logKeyStatesIfChanged();
         if (slot == null || !FabricSlotResolver.isPlayerInventorySlot(slot)) {
             return false;
         }
 
         int inventoryIndex = FabricSlotResolver.getPlayerInventoryIndex(slot);
-        if (clickType == ContainerInput.SWAP && shouldCancelSwap(inventoryIndex, button, FabricSlotResolver.hasItem(slot))) {
+        boolean bypassKeyHeld = NeoFavoriteItemsFabricClient.isBypassKeyHeld();
+        if (clickType == ContainerInput.SWAP && shouldCancelSwap(inventoryIndex, button, FabricSlotResolver.hasItem(slot), bypassKeyHeld)) {
             DebugLogger.debug("Fabric slot swap canceled: inventoryIndex={} button={}", inventoryIndex, button);
             ClientInteractionFeedback.playDeniedSound();
             return true;
@@ -74,7 +76,7 @@ public final class FabricSlotInteractionHandler {
         var decision = InteractionGuardService.getInstance().evaluateMenuSource(
             inventoryIndex,
             toInteractionType(clickType),
-            NeoFavoriteItemsFabricClient.isBypassKeyHeld(),
+            bypassKeyHeld,
             FabricSlotResolver.hasItem(slot)
         );
         if (decision.denied()) {
@@ -91,10 +93,10 @@ public final class FabricSlotInteractionHandler {
             return false;
         }
         boolean selectedHasItem = !player.getInventory().getItem(selectedHotbarSlot).isEmpty();
-        return shouldCancelSwap(selectedHotbarSlot, 40, selectedHasItem);
+        return shouldCancelSwap(selectedHotbarSlot, 40, selectedHasItem, false);
     }
 
-    private static boolean shouldCancelSwap(int inventoryIndex, int button, boolean clickedHasItem) {
+    private static boolean shouldCancelSwap(int inventoryIndex, int button, boolean clickedHasItem, boolean bypassKeyHeld) {
         int partnerInventoryIndex = swapButtonToInventoryIndex(button);
         var player = Minecraft.getInstance().player;
         if (player == null || partnerInventoryIndex < 0 || partnerInventoryIndex == inventoryIndex) {
@@ -107,7 +109,7 @@ public final class FabricSlotInteractionHandler {
             clickedHasItem,
             partnerInventoryIndex,
             partnerHasItem,
-            NeoFavoriteItemsFabricClient.isBypassKeyHeld()
+            bypassKeyHeld
         );
     }
 

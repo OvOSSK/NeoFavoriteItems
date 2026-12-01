@@ -186,6 +186,8 @@ public class NeoFavoriteItemsNeoForge {
             if (minecraft.player != null) {
                 updateModifierMode();
                 logKeyStatesIfChanged();
+            } else {
+                onContainerScreenClosed();
             }
 
             NeoForgeLockOperationStateMachine.INSTANCE.tick();
@@ -197,7 +199,7 @@ public class NeoFavoriteItemsNeoForge {
         }
 
         public static boolean isBypassKeyHeld() {
-            return isKeyHeld(bypassLockKey);
+            return FavoriteKeys.isInventoryScreenOpen(Minecraft.getInstance()) && isKeyHeld(bypassLockKey);
         }
 
         public static boolean isLockOperationKeyHeld() {
@@ -212,7 +214,7 @@ public class NeoFavoriteItemsNeoForge {
                 } else if (event.getAction() == InputConstants.RELEASE) {
                     lockOperationReleasedAtNanos = System.nanoTime();
                 }
-            } else if (matchesKey(bypassLockKey, event.getKey())) {
+            } else if (FavoriteKeys.isInventoryScreenOpen(Minecraft.getInstance()) && matchesKey(bypassLockKey, event.getKey())) {
                 if (event.getAction() == InputConstants.PRESS) {
                     lastPressedModifier = InstantSwapCompatService.ModifierMode.BYPASS;
                 } else if (event.getAction() == InputConstants.RELEASE) {
@@ -231,7 +233,7 @@ public class NeoFavoriteItemsNeoForge {
         public static InstantSwapCompatService.ModifierMode instantSwapModifierMode() {
             long now = System.nanoTime();
             return InstantSwapCompatService.resolveModifierMode(
-                InstantSwapCompatService.isModifierActive(
+                FavoriteKeys.isInventoryScreenOpen(Minecraft.getInstance()) && InstantSwapCompatService.isModifierActive(
                     isBypassKeyHeld(), now, bypassReleasedAtNanos, INSTANT_SWAP_KEY_DEBOUNCE_NANOS
                 ),
                 InstantSwapCompatService.isModifierActive(
@@ -274,14 +276,26 @@ public class NeoFavoriteItemsNeoForge {
             return InputConstants.isKeyDown(key.getValue());
         }
 
-        private static void logKeyStatesIfChanged() {
+        public static void logKeyStatesIfChanged() {
             boolean lockHeld = isLockOperationKeyHeld();
             boolean bypassHeld = isBypassKeyHeld();
             if (lockHeld != lastLoggedLockOperationKeyState || bypassHeld != lastLoggedBypassLockKeyState) {
                 DebugLogger.debug("NeoForge key state changed: lockOperation={} bypass={}", lockHeld, bypassHeld);
                 lastLoggedLockOperationKeyState = lockHeld;
-                lastLoggedBypassLockKeyState = bypassHeld;
-                NeoForgeFavoriteNetworking.sendBypassKeyState(bypassHeld);
+            }
+            syncBypassKeyState(bypassHeld);
+        }
+
+        public static void onContainerScreenClosed() {
+            previousBypassLockKeyState = false;
+            bypassReleasedAtNanos = 0;
+            syncBypassKeyState(false);
+        }
+
+        private static void syncBypassKeyState(boolean held) {
+            if (held != lastLoggedBypassLockKeyState) {
+                lastLoggedBypassLockKeyState = held;
+                NeoForgeFavoriteNetworking.sendBypassKeyState(held);
             }
         }
 

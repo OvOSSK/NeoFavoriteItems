@@ -3,7 +3,6 @@ package mycraft.yuyears.neofavoriteitems.neoforge.mixin;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.application.ClientDropGuard;
-import mycraft.yuyears.neofavoriteitems.neoforge.NeoFavoriteItemsNeoForge;
 import mycraft.yuyears.neofavoriteitems.neoforge.NeoForgeSlotInteractionHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -23,7 +22,7 @@ public abstract class MinecraftMixin {
     private void neoFavoriteItems$blockLockedHotbarDrop(MultiPlayerGameMode gameMode, LocalPlayer player, boolean dropAll) {
         int selectedSlot = player.getInventory().getSelectedSlot();
         boolean hasSelectedItem = !player.getInventory().getSelectedItem().isEmpty();
-        if (ClientDropGuard.shouldBlockSelectedHotbarDrop(selectedSlot, hasSelectedItem, NeoFavoriteItemsNeoForge.isBypassKeyHeld())) {
+        if (ClientDropGuard.shouldBlockSelectedHotbarDrop(selectedSlot, hasSelectedItem)) {
             DebugLogger.debug("NeoForge blocked selected hotbar drop before client animation: slot={} dropAll={}", selectedSlot, dropAll);
             return;
         }

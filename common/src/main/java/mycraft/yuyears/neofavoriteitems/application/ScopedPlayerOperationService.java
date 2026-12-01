@@ -37,7 +37,14 @@ final class ScopedPlayerOperationService {
         return fallback;
     }
 
-    record MenuInteraction(Inventory inventory, InteractionType type, boolean allSlots, int clickedIndex, int swapIndex) {}
+    static boolean allowsKeyBypass(Inventory inventory) {
+        MenuInteraction interaction = menuInteraction.get();
+        return interaction == null || interaction.inventory() != inventory || interaction.allowsKeyBypass();
+    }
+
+    record MenuInteraction(
+        Inventory inventory, InteractionType type, boolean allSlots, int clickedIndex, int swapIndex, boolean allowsKeyBypass
+    ) {}
 
     static void beginInventoryGuardBypass(UUID playerId) {
         begin(inventoryGuardBypassPlayers, playerId);

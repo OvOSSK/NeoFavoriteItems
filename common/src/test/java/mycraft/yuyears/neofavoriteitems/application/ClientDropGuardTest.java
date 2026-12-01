@@ -1,7 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.application;
 
 import mycraft.yuyears.neofavoriteitems.ConfigManager;
-import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsConfig;
 import mycraft.yuyears.neofavoriteitems.FavoritesManager;
 import mycraft.yuyears.neofavoriteitems.domain.LogicalSlotIndex;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,12 +22,13 @@ class ClientDropGuardTest {
     @Test
     void blocksDropForLockedHotbarSlot() {
         FavoritesManager.getStateService().setSlotFavorite(LogicalSlotIndex.of(2), true);
-        assertTrue(ClientDropGuard.shouldBlockSelectedHotbarDrop(2, true, false));
+        assertTrue(ClientDropGuard.shouldBlockSelectedHotbarDrop(2, true));
     }
 
     @Test
-    void allowsDropWhenBypassKeyIsHeld() {
+    void allowsLockedHotbarDropWhenDropProtectionIsDisabled() {
         FavoritesManager.getStateService().setSlotFavorite(LogicalSlotIndex.of(2), true);
-        assertFalse(ClientDropGuard.shouldBlockSelectedHotbarDrop(2, true, true));
+        ConfigManager.getInstance().getConfig().lockBehavior.preventDrop = false;
+        assertFalse(ClientDropGuard.shouldBlockSelectedHotbarDrop(2, true));
     }
 }

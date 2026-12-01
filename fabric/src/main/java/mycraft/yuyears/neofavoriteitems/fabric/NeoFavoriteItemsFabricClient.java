@@ -31,7 +31,7 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
     }
 
     public static boolean isBypassKeyHeld() {
-        return isKeyHeld(bypassLockKey);
+        return FavoriteKeys.isInventoryScreenOpen(Minecraft.getInstance()) && isKeyHeld(bypassLockKey);
     }
 
     public static boolean isLockOperationKeyHeld() {
@@ -64,8 +64,18 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
         if (lockHeld != lastLoggedLockOperationKeyState || bypassHeld != lastLoggedBypassLockKeyState) {
             DebugLogger.debug("Fabric key state changed: lockOperation={} bypass={}", lockHeld, bypassHeld);
             lastLoggedLockOperationKeyState = lockHeld;
-            lastLoggedBypassLockKeyState = bypassHeld;
-            FabricFavoriteNetworking.sendBypassKeyState(bypassHeld);
+        }
+        syncBypassKeyState(bypassHeld);
+    }
+
+    public static void onContainerScreenClosed() {
+        syncBypassKeyState(false);
+    }
+
+    private static void syncBypassKeyState(boolean held) {
+        if (held != lastLoggedBypassLockKeyState) {
+            lastLoggedBypassLockKeyState = held;
+            FabricFavoriteNetworking.sendBypassKeyState(held);
         }
     }
 
@@ -88,6 +98,8 @@ public class NeoFavoriteItemsFabricClient implements ClientModInitializer {
             }
             if (client1.player != null) {
                 logKeyStatesIfChanged();
+            } else {
+                onContainerScreenClosed();
             }
             PlatformFavoriteSupport.synchronizeClientPersistence(client1, FabricFavoriteNetworking.isServerPresent());
         });

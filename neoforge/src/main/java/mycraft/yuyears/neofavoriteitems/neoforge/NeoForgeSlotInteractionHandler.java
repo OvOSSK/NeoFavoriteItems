@@ -62,12 +62,14 @@ public final class NeoForgeSlotInteractionHandler {
     }
 
     public static boolean shouldCancelGuardedInteraction(Slot slot, ContainerInput clickType, int button) {
+        NeoFavoriteItemsNeoForge.ClientEventHandler.logKeyStatesIfChanged();
         if (slot == null || !NeoForgeSlotResolver.isPlayerInventorySlot(slot)) {
             return false;
         }
 
         int inventoryIndex = NeoForgeSlotResolver.getPlayerInventoryIndex(slot);
-        if (clickType == ContainerInput.SWAP && shouldCancelSwap(inventoryIndex, button, NeoForgeSlotResolver.hasItem(slot))) {
+        boolean bypassKeyHeld = NeoFavoriteItemsNeoForge.isBypassKeyHeld();
+        if (clickType == ContainerInput.SWAP && shouldCancelSwap(inventoryIndex, button, NeoForgeSlotResolver.hasItem(slot), bypassKeyHeld)) {
             DebugLogger.debug("NeoForge slot swap canceled: inventoryIndex={} button={}", inventoryIndex, button);
             ClientInteractionFeedback.playDeniedSound();
             return true;
@@ -76,7 +78,7 @@ public final class NeoForgeSlotInteractionHandler {
         var decision = InteractionGuardService.getInstance().evaluateMenuSource(
             inventoryIndex,
             toInteractionType(clickType),
-            NeoFavoriteItemsNeoForge.isBypassKeyHeld(),
+            bypassKeyHeld,
             NeoForgeSlotResolver.hasItem(slot)
         );
         if (decision.denied()) {
@@ -93,10 +95,10 @@ public final class NeoForgeSlotInteractionHandler {
             return false;
         }
         boolean selectedHasItem = !player.getInventory().getItem(selectedHotbarSlot).isEmpty();
-        return shouldCancelSwap(selectedHotbarSlot, 40, selectedHasItem);
+        return shouldCancelSwap(selectedHotbarSlot, 40, selectedHasItem, false);
     }
 
-    private static boolean shouldCancelSwap(int inventoryIndex, int button, boolean clickedHasItem) {
+    private static boolean shouldCancelSwap(int inventoryIndex, int button, boolean clickedHasItem, boolean bypassKeyHeld) {
         int partnerInventoryIndex = swapButtonToInventoryIndex(button);
         var player = Minecraft.getInstance().player;
         if (player == null || partnerInventoryIndex < 0 || partnerInventoryIndex == inventoryIndex) {
@@ -109,7 +111,7 @@ public final class NeoForgeSlotInteractionHandler {
             clickedHasItem,
             partnerInventoryIndex,
             partnerHasItem,
-            NeoFavoriteItemsNeoForge.isBypassKeyHeld()
+            bypassKeyHeld
         );
     }
 

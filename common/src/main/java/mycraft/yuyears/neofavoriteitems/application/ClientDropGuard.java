@@ -6,9 +6,9 @@ import mycraft.yuyears.neofavoriteitems.domain.InteractionType;
 public final class ClientDropGuard {
     private ClientDropGuard() {}
 
-    public static boolean shouldBlockSelectedHotbarDrop(int selectedSlot, boolean hasSelectedItem, boolean bypassKeyHeld) {
+    public static boolean shouldBlockSelectedHotbarDrop(int selectedSlot, boolean hasSelectedItem) {
         boolean denied = InteractionGuardService.getInstance()
-            .evaluate(selectedSlot, InteractionType.DROP, bypassKeyHeld, hasSelectedItem)
+            .evaluate(selectedSlot, InteractionType.DROP, false, hasSelectedItem)
             .denied();
         if (denied) ClientInteractionFeedback.playDeniedSound();
         return denied;

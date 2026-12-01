@@ -21,6 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
+    @Inject(method = "removed", at = @At("HEAD"))
+    private void neoFavoriteItems$clearBypassOnClose(CallbackInfo ci) {
+        NeoFavoriteItemsNeoForge.ClientEventHandler.onContainerScreenClosed();
+    }
+
     @Inject(method = "extractSlot", at = @At("HEAD"))
     private void neoFavoriteItems$renderBelowItem(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         NeoForgeOverlayRenderer.renderSlotBelow((AbstractContainerScreen<?>)(Object)this, graphics, slot);

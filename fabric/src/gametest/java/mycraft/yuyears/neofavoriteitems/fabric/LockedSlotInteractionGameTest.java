@@ -222,6 +222,12 @@ public class LockedSlotInteractionGameTest {
             test.click(LOCKED, 0, ContainerInput.PICKUP);
             test.stack(test.menu().getCarried(), diamonds(11), "Holding the allowed bypass key enables pickup");
             test.stack(test.inventory().getItem(0), ItemStack.EMPTY, "Bypassed pickup empties the source");
+            test.click(LOCKED, 0, ContainerInput.PICKUP);
+            test.click(LOCKED, 0, ContainerInput.THROW);
+            test.stack(test.inventory().getItem(0), diamonds(10), "Menu drop can use the bypass key");
+            ServerFavoriteService.updateBypassState((ServerPlayer) test.player, false);
+            test.click(LOCKED, 0, ContainerInput.THROW);
+            test.stack(test.inventory().getItem(0), diamonds(10), "Cleared bypass restores menu drop protection");
         });
     }
 
@@ -236,12 +242,21 @@ public class LockedSlotInteractionGameTest {
             var drop = new ServerboundPlayerActionPacket(
                 ServerboundPlayerActionPacket.Action.DROP_ITEM, BlockPos.ZERO, Direction.DOWN
             );
+            var dropAll = new ServerboundPlayerActionPacket(
+                ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS, BlockPos.ZERO, Direction.DOWN
+            );
             var swap = new ServerboundPlayerActionPacket(
                 ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN
             );
             player.connection.handlePlayerAction(drop);
             player.connection.handlePlayerAction(swap);
             test.stack(test.inventory().getItem(0), diamonds(11), "Default rules block hotbar drop and offhand swap");
+            ServerFavoriteService.updateBypassState(player, true);
+            player.connection.handlePlayerAction(drop);
+            player.connection.handlePlayerAction(dropAll);
+            player.connection.handlePlayerAction(swap);
+            test.stack(test.inventory().getItem(0), diamonds(11), "Held menu bypass cannot allow world drops or offhand swaps");
+            test.stack(test.inventory().getItem(40), iron(7), "World offhand swap keeps the offhand stack");
             test.rules.lockBehavior.preventDrop = false;
             player.connection.handlePlayerAction(drop);
             test.stack(test.inventory().getItem(0), diamonds(10), "Allowing drop works outside inventory screens");

@@ -528,7 +528,7 @@ public final class ServerFavoriteService {
         }
         Slot slot = menu.slots.get(slotId);
         int inventoryIndex = resolvePlayerInventoryIndex(slot, player);
-        if (clickType == ContainerInput.SWAP && shouldCancelSwap(player, inventoryIndex, button, slot.hasItem())) {
+        if (clickType == ContainerInput.SWAP && shouldCancelSwap(player, inventoryIndex, button, slot.hasItem(), isBypassKeyHeld(player))) {
             DebugLogger.debug(
                 "Server canceled menu swap: player={} inventoryIndex={} slotId={} button={}",
                 player.getName().getString(),
@@ -579,14 +579,14 @@ public final class ServerFavoriteService {
         ScopedPlayerOperationService.MenuInteraction interaction = null;
         if (input == ContainerInput.QUICK_MOVE || input == ContainerInput.QUICK_CRAFT || input == ContainerInput.PICKUP_ALL) {
             interaction = new ScopedPlayerOperationService.MenuInteraction(
-                player.getInventory(), toInteractionType(input), true, -1, -1
+                player.getInventory(), toInteractionType(input), true, -1, -1, true
             );
         } else if (slotId >= 0 && slotId < menu.slots.size()
             && (input == ContainerInput.PICKUP || input == ContainerInput.SWAP || input == ContainerInput.THROW)) {
             int clickedIndex = resolvePlayerInventoryIndex(menu.getSlot(slotId), player);
             int swapIndex = input == ContainerInput.SWAP ? swapButtonToInventoryIndex(button) : -1;
             interaction = new ScopedPlayerOperationService.MenuInteraction(
-                player.getInventory(), toInteractionType(input), false, clickedIndex, swapIndex
+                player.getInventory(), toInteractionType(input), false, clickedIndex, swapIndex, true
             );
         }
         // Menu operations must use the same rule for source checks and the slot writes that follow.
@@ -596,7 +596,7 @@ public final class ServerFavoriteService {
     public static void runSelectedSlotDrop(ServerPlayer player, Runnable action) {
         Inventory inventory = player.getInventory();
         ScopedPlayerOperationService.runMenuInteraction(new ScopedPlayerOperationService.MenuInteraction(
-            inventory, InteractionType.DROP, false, inventory.getSelectedSlot(), -1
+            inventory, InteractionType.DROP, false, inventory.getSelectedSlot(), -1, false
         ), action);
     }
 
@@ -608,7 +608,8 @@ public final class ServerFavoriteService {
             player,
             player.getInventory().getSelectedSlot(),
             40,
-            !player.getInventory().getItem(player.getInventory().getSelectedSlot()).isEmpty()
+            !player.getInventory().getItem(player.getInventory().getSelectedSlot()).isEmpty(),
+            false
         );
         return denied && rejectAndRequestCorrectionSync(player);
     }
@@ -1151,7 +1152,8 @@ public final class ServerFavoriteService {
     }
 
     private static boolean isBypassKeyHeld(Player player) {
-        return bypassStateByPlayer.getOrDefault(player.getUUID(), false);
+        return bypassStateByPlayer.getOrDefault(player.getUUID(), false)
+            && ScopedPlayerOperationService.allowsKeyBypass(player.getInventory());
     }
 
     static boolean shouldSendCorrectionSync(UUID playerId, long gameTime) {
@@ -1242,7 +1244,9 @@ public final class ServerFavoriteService {
             : evaluateExistingItem(player, inventoryIndex, type, false);
     }
 
-    private static boolean shouldCancelSwap(Player player, int clickedInventoryIndex, int button, boolean clickedHasItem) {
+    private static boolean shouldCancelSwap(
+        Player player, int clickedInventoryIndex, int button, boolean clickedHasItem, boolean bypassKeyHeld
+    ) {
         int partnerInventoryIndex = swapButtonToInventoryIndex(button);
         if (!SlotMappingService.isPlayerInventoryIndex(partnerInventoryIndex) || partnerInventoryIndex == clickedInventoryIndex) {
             return false;
@@ -1256,7 +1260,7 @@ public final class ServerFavoriteService {
             clickedHasItem,
             partnerInventoryIndex,
             partnerHasItem,
-            isBypassKeyHeld(player)
+            bypassKeyHeld
         );
     }
 

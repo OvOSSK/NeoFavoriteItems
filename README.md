@@ -27,7 +27,7 @@ This is a community port of Neo Favorite Items to Minecraft Java Edition 26.3. Y
 
 | Item / 项目 | Value / 内容 |
 | --- | --- |
-| Version / 模组版本 | `0.0.2.2+mc26.3` |
+| Version / 模组版本 | `0.0.2.3+mc26.3` |
 | Mod ID / 模组 ID | `neo_favorite_items` |
 | Java package / Java 包名 | `mycraft.yuyears.neofavoriteitems` |
 | Build tools / 构建工具 | Gradle 9.7.1, Fabric Loom, ModDevGradle |
@@ -46,8 +46,8 @@ Optional integrations require a version of the other mod for Minecraft Java Edit
 - 默认按键：
   - Lock operation: `Left Alt`
   - 锁定操作键：`Left Alt`
-  - Bypass lock: `Left Control`
-  - 旁路键：`Left Control`
+  - Bypass lock in inventory and container screens: `Left Control`
+  - 物品栏和容器界面内的旁路键：`Left Control`
   - Configuration screen: `K`
   - 配置界面：`K`
 - Favorite state uses a unified logical slot index:
@@ -100,6 +100,8 @@ Optional integrations require a version of the other mod for Minecraft Java Edit
 - 服务端安装本模组时，收藏状态与同步由服务端权威处理，同时客户端仍保持本地响应。
 - Outside GUI screens, dropping a locked selected hotbar stack is blocked on the client before the drop animation is played.
 - 在 GUI 外，若当前手持的快捷栏物品已锁定，客户端会在播放丢弃动画前直接阻止丢弃。
+- The bypass key works in inventory and container screens. Gameplay drop protection still applies to Ctrl+Q when Ctrl is bound to sprint.
+- 旁路键仅在物品栏和容器界面生效。在游戏中按住 Ctrl 疾跑并按 Q 时，丢弃保护仍然生效。
 - The mod now supports optional installation on both sides: client-only keeps local lock behavior, server-only allows join without client features, and dual-install enables server-authoritative sync.
 - 模组现已支持真正的双端可选安装：仅客户端安装时保留本地锁定功能，仅服务端安装时允许原版客户端加入但无模组功能，双端安装时启用服务端权威同步。
 - Persistence now follows installation mode:
@@ -203,13 +205,13 @@ Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.2.jar`
-- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.2.jar`
+- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.3.jar`
+- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.3.jar`
 - `build/result/neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar`
 
-Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.2-build5.jar`.
+Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.3-build5.jar`.
 
-发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.2-build5.jar` 结尾的文件。
+发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.3-build5.jar` 结尾的文件。
 
 To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 

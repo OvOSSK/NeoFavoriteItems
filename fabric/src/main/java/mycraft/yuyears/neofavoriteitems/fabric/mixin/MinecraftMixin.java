@@ -4,7 +4,6 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.application.ClientDropGuard;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotInteractionHandler;
-import mycraft.yuyears.neofavoriteitems.fabric.NeoFavoriteItemsFabricClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,7 +22,7 @@ public abstract class MinecraftMixin {
     private void neoFavoriteItems$blockLockedHotbarDrop(MultiPlayerGameMode gameMode, LocalPlayer player, boolean dropAll) {
         int selectedSlot = player.getInventory().getSelectedSlot();
         boolean hasSelectedItem = !player.getInventory().getSelectedItem().isEmpty();
-        if (ClientDropGuard.shouldBlockSelectedHotbarDrop(selectedSlot, hasSelectedItem, NeoFavoriteItemsFabricClient.isBypassKeyHeld())) {
+        if (ClientDropGuard.shouldBlockSelectedHotbarDrop(selectedSlot, hasSelectedItem)) {
             DebugLogger.debug("Fabric blocked selected hotbar drop before client animation: slot={} dropAll={}", selectedSlot, dropAll);
             return;
         }
