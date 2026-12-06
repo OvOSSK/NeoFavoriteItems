@@ -46,6 +46,9 @@ public class FabricCompatMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("HotbarSwapperCompatMixin")) {
             return isClassPresent(HOTBAR_SWAPPER_HANDLER_CLASS);
         }
+        if (mixinClassName.endsWith("TweakerooToolSwitchCompatMixin")) {
+            return FabricLoader.getInstance().isModLoaded("tweakeroo");
+        }
         if (mixinClassName.endsWith("QuickCraftSortCompatMixin")
             || mixinClassName.endsWith("QuickCraftCrossBoxSortCompatMixin")) {
             return FabricLoader.getInstance().isModLoaded("quickcraft");

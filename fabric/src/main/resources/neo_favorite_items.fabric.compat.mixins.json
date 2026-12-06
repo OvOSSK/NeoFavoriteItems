@@ -18,7 +18,8 @@
     "HotbarSwapperCompatMixin",
     "MouseTweaksMainCompatMixin",
     "QuickCraftSortCompatMixin",
-    "QuickCraftCrossBoxSortCompatMixin"
+    "QuickCraftCrossBoxSortCompatMixin",
+    "TweakerooToolSwitchCompatMixin"
   ],
   "server": [],
   "injectors": {
