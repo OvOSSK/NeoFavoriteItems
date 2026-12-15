@@ -8,10 +8,10 @@ Neo Favorite Items 支持收藏玩家物品栏中的槽位，保护已收藏槽�
 
 | Item / 项目 | Requirement / 要求 |
 | --- | --- |
-| Game / 游戏 | Minecraft Java Edition 26.3 |
+| Game / 游戏 | Minecraft Java Edition 26.4 |
 | Java | 25 |
-| Fabric | Fabric Loader 0.19.5 or later / 及以上 · Fabric API 0.165.2+26.3 or later for 26.3 / 及以上的 26.3 版本 |
-| NeoForge | NeoForge 26.3.0.118 or later for 26.3 / 及以上的 26.3 版本 |
+| Fabric | Fabric Loader 0.20.1 or later / 及以上 · Fabric API 0.169.4+26.4 or later for 26.4 / 及以上的 26.4 版本 |
+| NeoForge | NeoForge 26.4.0.33-beta or later for 26.4 / 及以上的 26.4 版本 |
 
 Place the JAR for your mod loader in the instance's `mods` directory. Press `K` in-game to open the configuration screen.
 
@@ -19,22 +19,22 @@ Place the JAR for your mod loader in the instance's `mods` directory. Press `K` 
 
 ## Project information / 项目信息
 
-This is a community port of Neo Favorite Items to Minecraft Java Edition 26.3. Yuyears and the upstream contributors developed the original mod. OvOSSK maintains the 26.3 port.
+This is a community port of Neo Favorite Items to Minecraft Java Edition 26.4. Yuyears and the upstream contributors developed the original mod. OvOSSK maintains the 26.4 port.
 
-本项目为 Neo Favorite Items 的 Minecraft Java 版 26.3 社区移植版。原模组由 Yuyears 及上游贡献者开发，26.3 移植版由 OvOSSK 维护。
+本项目为 Neo Favorite Items 的 Minecraft Java 版 26.4 社区移植版。原模组由 Yuyears 及上游贡献者开发，26.4 移植版由 OvOSSK 维护。
 
 [Upstream project / 原项目](https://github.com/Yuyears/NeoFavoriteItems) · [Port notice / 移植声明](docs/PORT-NOTICE.txt)
 
 | Item / 项目 | Value / 内容 |
 | --- | --- |
-| Version / 模组版本 | `0.0.2.3+mc26.3` |
+| Version / 模组版本 | `0.0.2.5+mc26.4` |
 | Mod ID / 模组 ID | `neo_favorite_items` |
 | Java package / Java 包名 | `mycraft.yuyears.neofavoriteitems` |
-| Build tools / 构建工具 | Gradle 9.7.1, Fabric Loom, ModDevGradle |
+| Build tools / 构建工具 | Gradle 9.8.0, Fabric Loom, ModDevGradle |
 
-Optional integrations require a version of the other mod for Minecraft Java Edition 26.3. The NeoForge integration for Sophisticated Sorter is pending migration to the transactional item transfer API.
+Optional integrations require compatible 26.4 builds of the other mods. The Tweakeroo integration keeps locked slots out of automatic tool selection. The NeoForge integration for Sophisticated Sorter is pending migration to the transactional item transfer API.
 
-可选联动依赖第三方模组提供 Minecraft Java 版 26.3 对应版本。NeoForge 的 Sophisticated Sorter 专用联动有待适配事务式物品传输接口。
+可选联动需要第三方模组提供兼容的 26.4 构建。Tweakeroo 自动切换工具时会跳过锁定槽。NeoForge 的 Sophisticated Sorter 专用联动有待适配事务式物品传输接口。
 
 ## Feature Overview
 
@@ -205,13 +205,13 @@ Build outputs:
 
 构建产物：
 
-- `fabric/build/libs/neo_favorite_items-26.3-fabric-release-0.0.2.3.jar`
-- `neoforge/build/libs/neo_favorite_items-26.3-neoforge-release-0.0.2.3.jar`
+- `fabric/build/libs/neo_favorite_items-26.4-fabric-release-0.0.2.5.jar`
+- `neoforge/build/libs/neo_favorite_items-26.4-neoforge-release-0.0.2.5.jar`
 - `build/result/neo_favorite_items-<minecraft>-<loader>-release-<modVersion>.jar`
 
-Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.3-build5.jar`.
+Release filenames use the mod version without build metadata. Development builds append a build number. For example, `-Prelease_channel=dev -Pbuild_number=build5` produces a filename ending in `-dev-0.0.2.5-build5.jar`.
 
-发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.3-build5.jar` 结尾的文件。
+发布文件名使用模组版本号的主体部分。开发构建在文件名末尾追加构建号，例如 `-Prelease_channel=dev -Pbuild_number=build5` 生成以 `-dev-0.0.2.5-build5.jar` 结尾的文件。
 
 To build or test a single module, pass `--configure-on-demand` to limit Gradle to the requested modules.
 

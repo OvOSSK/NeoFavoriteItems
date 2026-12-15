@@ -1,6 +1,7 @@
 package mycraft.yuyears.neofavoriteitems.neoforge;
 
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
+import mycraft.yuyears.neofavoriteitems.client.ClientContainerSlots;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -182,11 +183,8 @@ public final class NeoForgeLockOperationStateMachine {
     }
 
     private Slot findVanillaPlayerSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
-        Slot screenSlot = invokeScreenFindSlot(screen, mouseX, mouseY);
-        if (screenSlot != null && NeoForgeSlotResolver.isPlayerInventorySlot(screenSlot)) {
-            return screenSlot;
-        }
-        return findPlayerSlotByCoordinates(screen, mouseX, mouseY);
+        Slot slot = ClientContainerSlots.at(screen, mouseX, mouseY);
+        return slot != null && NeoForgeSlotResolver.isPlayerInventorySlot(slot) ? slot : null;
     }
 
     private Slot findPlayerSlotByCoordinates(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {

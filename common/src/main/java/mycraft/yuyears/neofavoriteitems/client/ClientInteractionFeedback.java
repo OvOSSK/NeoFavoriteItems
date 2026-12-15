@@ -17,7 +17,7 @@ public final class ClientInteractionFeedback {
         Identifier id = Identifier.tryParse(feedback.feedbackSound);
         if (id == null) return;
 
-        BuiltInRegistries.SOUND_EVENT.getOptional(id).ifPresent(sound ->
+        BuiltInRegistries.SOUND_EVENT.get(id).ifPresent(sound ->
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
                 sound,
                 Math.clamp(feedback.feedbackPitch, 0.0f, 2.0f),

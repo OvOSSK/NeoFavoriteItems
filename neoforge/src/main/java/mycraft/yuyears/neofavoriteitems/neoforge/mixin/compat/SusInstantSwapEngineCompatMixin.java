@@ -1,6 +1,7 @@
 package mycraft.yuyears.neofavoriteitems.neoforge.mixin.compat;
 
 import mycraft.yuyears.neofavoriteitems.FavoritesManager;
+import mycraft.yuyears.neofavoriteitems.client.ClientContainerSlots;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.application.InstantSwapCompatService;
 import mycraft.yuyears.neofavoriteitems.application.ServerFavoriteService;
@@ -84,7 +85,9 @@ public abstract class SusInstantSwapEngineCompatMixin {
         @Coerce Object config,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        Slot targetSlot = screen.getHoveredSlot();
+        Slot targetSlot = ClientContainerSlots.at(screen,
+            minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
+            minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()));
         int targetIndex = NeoForgeSlotResolver.getPlayerInventoryIndex(targetSlot);
         InstantSwapCompatService.ModifierMode modifierMode = neoFavoriteItems$modifierMode();
         if (modifierMode == InstantSwapCompatService.ModifierMode.MOVE_LOCKS

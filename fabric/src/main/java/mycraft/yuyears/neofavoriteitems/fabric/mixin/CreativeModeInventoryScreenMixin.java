@@ -5,6 +5,7 @@ import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotInteractionHandler;
 import mycraft.yuyears.neofavoriteitems.fabric.FabricSlotResolver;
 import mycraft.yuyears.neofavoriteitems.fabric.NeoFavoriteItemsFabricClient;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin {
-    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$guardCreativeFavoriteSlot(Slot slot, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+    @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
+    private void neoFavoriteItems$guardCreativeFavoriteSlot(SlotWidget widget, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+        Slot slot = widget == null ? null : widget.slot();
         DebugLogger.debug(
             "Fabric creative slotClicked: slotNull={} slotId={} button={} clickType={} playerInventory={} lockOperation={} bypass={}",
             slot == null,
@@ -42,7 +44,7 @@ public abstract class CreativeModeInventoryScreenMixin {
             return;
         }
 
-        if (FabricSlotInteractionHandler.shouldCancelGuardedInteraction(slot, clickType)) {
+        if (FabricSlotInteractionHandler.shouldCancelGuardedInteraction(slot, clickType, button)) {
             ci.cancel();
         }
     }

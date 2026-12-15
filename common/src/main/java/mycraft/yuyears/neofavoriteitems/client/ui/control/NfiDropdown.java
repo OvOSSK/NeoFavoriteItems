@@ -208,10 +208,10 @@ public final class NfiDropdown<T> {
             return true;
         }
         for (NfiButton action : optionActionButtons) {
-            if (action.visible && action.mouseClicked(event, doubleClick)) return true;
+            if (action.isVisible() && action.mouseClicked(event, doubleClick)) return true;
         }
         for (NfiButton option : optionButtons) {
-            if (option.visible && option.mouseClicked(event, doubleClick)) return true;
+            if (option.isVisible() && option.mouseClicked(event, doubleClick)) return true;
         }
         if (selectionButton.mouseClicked(event, doubleClick)) return true;
         if (isInsidePopup(mouseX, mouseY)) return true;
@@ -249,14 +249,14 @@ public final class NfiDropdown<T> {
             popupWidth, popupHeight + 2);
         for (int slot = 0; slot < visibleRows; slot++) {
             NfiButton option = optionButtons.get(slot);
-            option.extractRenderState(graphics, mouseX, mouseY, delta);
+            option.extractRenderState(graphics);
             int index = firstVisible + slot;
             if (index < values.size()) {
                 T value = values.get(index);
                 optionRenderer.render(graphics, value, option.getX(), option.getY(), option.getWidth(), ROW_HEIGHT,
                     java.util.Objects.equals(value, binding.get()));
                 NfiButton action = optionActionButtons.get(slot);
-                if (action.visible) action.extractRenderState(graphics, mouseX, mouseY, delta);
+                if (action.isVisible()) action.extractRenderState(graphics);
             }
         }
         renderScrollbar(graphics, top);
@@ -290,9 +290,9 @@ public final class NfiDropdown<T> {
         for (int slot = 0; slot < optionButtons.size(); slot++) {
             int index = firstVisible + slot;
             NfiButton option = optionButtons.get(slot);
-            option.visible = open && slot < visibleRows && index < values.size();
+            option.setVisible(open && slot < visibleRows && index < values.size());
             NfiButton action = optionActionButtons.get(slot);
-            action.visible = option.visible && optionAction != null && optionActionCanvas != null;
+            action.setVisible(option.isVisible() && optionAction != null && optionActionCanvas != null);
             action.active = selectionButton.active;
             if (index < values.size()) {
                 option.setMessage(labelFactory.apply(values.get(index)));

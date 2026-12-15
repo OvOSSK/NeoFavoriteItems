@@ -50,7 +50,7 @@ public final class NfiScrollPanel {
 
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         graphics.enableScissor(x, y, x + width, y + height);
-        content.widgets().forEach(widget -> widget.extractRenderState(graphics, mouseX, mouseY, delta));
+        content.widgets().forEach(widget -> widget.extractRenderState(graphics));
         graphics.disableScissor();
     }
 

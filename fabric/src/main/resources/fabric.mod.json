@@ -3,11 +3,11 @@
   "id": "neo_favorite_items",
   "version": "${version}",
   "name": "Neo Favorite Items",
-  "description": "Mark player inventory slots as favorites and protect their contents from accidental actions. Community port for Minecraft Java Edition 26.3.",
+  "description": "Mark player inventory slots as favorites and protect their contents from accidental actions. Community port for Minecraft Java Edition 26.4.",
   "authors": ["Yuyears"],
-  "contributors": ["OvOSSK (Minecraft Java Edition 26.3 port)"],
+  "contributors": ["OvOSSK (Minecraft Java Edition 26.4 port)"],
   "contact": {
-    "sources": "https://github.com/OvOSSK/NeoFavoriteItems/tree/26.3-dev"
+    "sources": "https://github.com/OvOSSK/NeoFavoriteItems/tree/26.4-dev"
   },
   "license": "GPL-3.0-only",
   "environment": "*",
@@ -25,10 +25,10 @@
     "neo_favorite_items.fabric.compat.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
     "java": ">=25",
-    "fabric-api": ">=0.165.2"
+    "fabric-api": ">=0.169.4"
   },
   "suggests": {}
 }

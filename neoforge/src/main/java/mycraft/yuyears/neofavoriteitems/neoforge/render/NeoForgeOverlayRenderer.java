@@ -22,7 +22,9 @@ import mycraft.yuyears.neofavoriteitems.render.OverlayRenderPhase;
 import mycraft.yuyears.neofavoriteitems.render.SlotRenderTarget;
 import mycraft.yuyears.neofavoriteitems.render.pipeline.OverlayDrawEngine;
 import net.minecraft.client.Minecraft;
+import mycraft.yuyears.neofavoriteitems.client.ClientContainerSlots;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
@@ -32,7 +34,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 public class NeoForgeOverlayRenderer extends OverlayRenderer {
@@ -130,40 +131,6 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
             || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
-    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
-        if (instance != null) instance.renderContainerScreenOverlays(screen, graphics);
-    }
-
-    private void renderContainerScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphicsExtractor context) {
-        boolean isHoldingBypassKey = NeoFavoriteItemsNeoForge.isBypassKeyHeld();
-        boolean isHoldingLockOperationKey = NeoFavoriteItemsNeoForge.isLockOperationKeyHeld();
-
-        drawEngine.beginFrame();
-        for (Slot slot : screen.getMenu().slots) {
-            if (!isPlayerInventorySlot(slot)) {
-                continue;
-            }
-
-            var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(getContainerSlotIndex(slot));
-            if (logicalSlot.isEmpty()) {
-                continue;
-            }
-
-            boolean hasItem = hasItem(slot);
-            if (isLockableSlot(logicalSlot.get(), hasItem) || shouldRenderOverlay(logicalSlot.get())) {
-                int x = slot.x + getScreenLeft(screen);
-                int y = slot.y + getScreenTop(screen);
-                submitSlotOverlay(
-                    SlotRenderTarget.standard(logicalSlot.get(), hasItem, x, y),
-                    isHoldingBypassKey,
-                    isHoldingLockOperationKey,
-                    OverlayRenderPhase.ABOVE_ITEM
-                );
-            }
-        }
-        drawEngine.render(context);
-    }
-
     public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
         renderSlotOverlay(context, SlotRenderTarget.standard(slotIndex, true, x, y), isHoldingBypassKey, false);
     }
@@ -194,27 +161,43 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
         if (profile != null) drawEngine.submit(target, profile, phase);
     }
 
-    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
-        if (instance != null) instance.renderSlotBelowInternal(screen, graphics, slot);
+    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        if (instance != null) instance.renderScreenAboveInternal(screen, graphics);
     }
 
-    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
-        if (!isPlayerInventorySlot(slot)) return;
-        var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(getContainerSlotIndex(slot));
-        if (logicalSlot.isEmpty()) return;
-        boolean hasItem = hasItem(slot);
-        if (!isLockableSlot(logicalSlot.get(), hasItem) && !shouldRenderOverlay(logicalSlot.get())) return;
-        SlotRenderTarget target = SlotRenderTarget.standard(
-            logicalSlot.get(), hasItem, slot.x, slot.y
-        );
+    private void renderScreenAboveInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
         drawEngine.beginFrame();
-        submitSlotOverlay(
-            target,
-            NeoFavoriteItemsNeoForge.isBypassKeyHeld(),
-            NeoFavoriteItemsNeoForge.isLockOperationKeyHeld(),
-            OverlayRenderPhase.BELOW_ITEM
-        );
+        boolean bypassHeld = NeoFavoriteItemsNeoForge.isBypassKeyHeld();
+        boolean lockKeyHeld = NeoFavoriteItemsNeoForge.isLockOperationKeyHeld();
+        ClientContainerSlots.visibleWidgets(screen).forEach(widget -> {
+            SlotRenderTarget target = resolveWidgetTarget(widget);
+            if (target != null) submitSlotOverlay(target, bypassHeld, lockKeyHeld, OverlayRenderPhase.ABOVE_ITEM);
+        });
         drawEngine.render(graphics);
+    }
+
+    public static void renderSlotWidget(GuiGraphicsExtractor graphics, SlotWidget widget, OverlayRenderPhase phase) {
+        if (instance != null && widget.slot().isActive()) {
+            instance.renderSlotWidgetInternal(graphics, widget, phase);
+        }
+    }
+
+    private SlotRenderTarget resolveWidgetTarget(SlotWidget widget) {
+        Slot slot = widget.slot();
+        if (!isPlayerInventorySlot(slot)) return null;
+        var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(getContainerSlotIndex(slot));
+        if (logicalSlot.isEmpty()) return null;
+        boolean hasItem = hasItem(slot);
+        if (!isLockableSlot(logicalSlot.get(), hasItem) && !shouldRenderOverlay(logicalSlot.get())) return null;
+        return SlotRenderTarget.standard(logicalSlot.get(), hasItem, widget.getX() + 1, widget.getY() + 1);
+    }
+
+    private void renderSlotWidgetInternal(GuiGraphicsExtractor graphics, SlotWidget widget, OverlayRenderPhase phase) {
+        SlotRenderTarget target = resolveWidgetTarget(widget);
+        if (target == null) return;
+        OverlayProfile profile = resolveProfile(target, NeoFavoriteItemsNeoForge.isBypassKeyHeld(),
+            NeoFavoriteItemsNeoForge.isLockOperationKeyHeld());
+        if (profile != null) drawEngine.renderOne(graphics, target, profile, phase);
     }
 
     public void renderHotbarOverlays(GuiGraphicsExtractor context) {
@@ -285,40 +268,7 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
             return sophisticatedSlot;
         }
 
-        Slot screenSlot = invokeScreenFindSlot(screen, mouseX, mouseY);
-        if (screenSlot != null) {
-            return screenSlot;
-        }
-
-        Slot hoveredSlot = readSlotField(screen, "hoveredSlot");
-        if (hoveredSlot != null) {
-            return hoveredSlot;
-        }
-
-        int left = getScreenLeft(screen);
-        int top = getScreenTop(screen);
-        for (Slot slot : screen.getMenu().slots) {
-            int x = left + slot.x;
-            int y = top + slot.y;
-            if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
-                return slot;
-            }
-        }
-        return null;
-    }
-
-    private Slot invokeScreenFindSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
-        try {
-            Method method = findMethod(screen.getClass(), "getHoveredSlot", double.class, double.class);
-            if (method == null) {
-                return null;
-            }
-            Object result = method.invoke(screen, mouseX, mouseY);
-            return result instanceof Slot slot ? slot : null;
-        } catch (ReflectiveOperationException e) {
-            DebugLogger.debug("NeoForge screen slot lookup failed: screen={} error={}", screen.getClass().getName(), e.toString());
-            return null;
-        }
+        return ClientContainerSlots.at(screen, mouseX, mouseY);
     }
 
     private Slot invokeSophisticatedFindSlot(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
@@ -334,20 +284,6 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
             DebugLogger.debug("NeoForge lock-operation sophisticated slot lookup failed: {}", e.toString());
             return null;
         }
-    }
-
-    private Method findMethod(Class<?> type, String name, Class<?>... parameterTypes) {
-        Class<?> current = type;
-        while (current != null) {
-            try {
-                Method method = current.getDeclaredMethod(name, parameterTypes);
-                method.setAccessible(true);
-                return method;
-            } catch (NoSuchMethodException ignored) {
-                current = current.getSuperclass();
-            }
-        }
-        return null;
     }
 
     private boolean isSophisticatedStorageScreen(AbstractContainerScreen<?> screen) {
@@ -372,48 +308,4 @@ public class NeoForgeOverlayRenderer extends OverlayRenderer {
     private int getContainerSlotIndex(Slot slot) {
         return NeoForgeSlotResolver.getPlayerInventoryIndex(slot);
     }
-
-    private int getScreenLeft(AbstractContainerScreen<?> screen) {
-        Integer value = readIntField(screen, "leftPos");
-        return value == null ? 0 : value;
-    }
-
-    private int getScreenTop(AbstractContainerScreen<?> screen) {
-        Integer value = readIntField(screen, "topPos");
-        return value == null ? 0 : value;
-    }
-
-    private Integer readIntField(Object target, String name) {
-        Class<?> type = target.getClass();
-        while (type != null) {
-            try {
-                Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                return field.getInt(target);
-            } catch (NoSuchFieldException ignored) {
-                type = type.getSuperclass();
-            } catch (IllegalAccessException ignored) {
-                return null;
-            }
-        }
-        return null;
-    }
-
-    private Slot readSlotField(Object target, String name) {
-        Class<?> type = target.getClass();
-        while (type != null) {
-            try {
-                Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                Object value = field.get(target);
-                return value instanceof Slot slot ? slot : null;
-            } catch (NoSuchFieldException ignored) {
-                type = type.getSuperclass();
-            } catch (IllegalAccessException ignored) {
-                return null;
-            }
-        }
-        return null;
-    }
-
 }

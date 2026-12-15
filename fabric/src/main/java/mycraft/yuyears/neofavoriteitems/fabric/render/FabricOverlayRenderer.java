@@ -18,7 +18,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
+import mycraft.yuyears.neofavoriteitems.client.ClientContainerSlots;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +31,6 @@ import mycraft.yuyears.neofavoriteitems.common.util.ReflectionHelper;
 public class FabricOverlayRenderer extends OverlayRenderer {
     private static FabricOverlayRenderer instance;
     private final OverlayDrawEngine drawEngine = new OverlayDrawEngine();
-    private boolean lastLoggedLockOperationKeyState;
 
     public FabricOverlayRenderer() {
         instance = this;
@@ -40,65 +41,7 @@ public class FabricOverlayRenderer extends OverlayRenderer {
     private void registerHudEvents() {
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
             Identifier.fromNamespaceAndPath("neo_favorite_items", "hotbar"),
-            (graphics, tickCounter) -> renderHotbarOverlays(graphics));
-    }
-
-    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
-        if (instance != null) instance.renderHandledScreenOverlays(screen, graphics);
-    }
-
-    private void renderHandledScreenOverlays(AbstractContainerScreen<?> screen, GuiGraphicsExtractor context) {
-        boolean isHoldingBypassKey = NeoFavoriteItemsFabricClient.isBypassKeyHeld();
-        boolean isHoldingLockOperationKey = NeoFavoriteItemsFabricClient.isLockOperationKeyHeld();
-        NeoFavoriteItemsFabricClient.logKeyStatesIfChanged();
-        
-        var player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
-        }
-        int highlightableSlots = 0;
-        int lockedSlots = 0;
-        drawEngine.beginFrame();
-        for (Slot slot : screen.getMenu().slots) {
-            // 只处理属于玩家物品栏的槽位
-            if (!FabricSlotResolver.isPlayerInventorySlot(slot, player)) {
-                continue;
-            }
-            
-            int inventoryIndex = FabricSlotResolver.getPlayerInventoryIndex(slot);
-            boolean hasItem = FabricSlotResolver.hasItem(slot);
-            var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(inventoryIndex);
-            if (logicalSlot.isEmpty()) {
-                continue;
-            }
-            if (hasItem) {
-                highlightableSlots++;
-            }
-            if (shouldRenderOverlay(logicalSlot.get())) {
-                lockedSlots++;
-            }
-            if (isLockableSlot(logicalSlot.get(), hasItem) || shouldRenderOverlay(logicalSlot.get())) {
-                int x = slot.x + getScreenLeft(screen);
-                int y = slot.y + getScreenTop(screen);
-                submitSlotOverlay(
-                    SlotRenderTarget.standard(logicalSlot.get(), hasItem, x, y),
-                    isHoldingBypassKey,
-                    isHoldingLockOperationKey,
-                    OverlayRenderPhase.ABOVE_ITEM
-                );
-            }
-        }
-        drawEngine.render(context);
-        if (isHoldingLockOperationKey != lastLoggedLockOperationKeyState) {
-            DebugLogger.debug(
-                "Fabric overlay lock-operation render state: active={} screen={} highlightableSlots={} lockedSlots={}",
-                isHoldingLockOperationKey,
-                screen.getClass().getName(),
-                highlightableSlots,
-                lockedSlots
-            );
-            lastLoggedLockOperationKeyState = isHoldingLockOperationKey;
-        }
+            this::renderHotbarOverlays);
     }
 
     public void renderSlotOverlay(GuiGraphicsExtractor context, int x, int y, LogicalSlotIndex slotIndex, boolean isHoldingBypassKey) {
@@ -121,39 +64,58 @@ public class FabricOverlayRenderer extends OverlayRenderer {
         }
     }
 
-    private void submitSlotOverlay(SlotRenderTarget target, boolean isHoldingBypassKey,
-                                   boolean isHoldingLockOperationKey, OverlayRenderPhase phase) {
-        OverlayProfile profile = resolveProfile(target, isHoldingBypassKey, isHoldingLockOperationKey);
-        if (profile != null) {
-            drawEngine.submit(target, profile, phase);
-        }
-    }
-
     private void submitHudSlotOverlay(SlotRenderTarget target, boolean isHoldingBypassKey, OverlayRenderPhase phase) {
         OverlayProfile profile = resolveHudProfile(target, isHoldingBypassKey);
         if (profile != null) drawEngine.submit(target, profile, phase);
     }
 
-    public static void renderSlotBelow(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
-        if (instance != null) instance.renderSlotBelowInternal(screen, graphics, slot);
+    public static void renderScreenAbove(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        if (instance != null) instance.renderScreenAboveInternal(screen, graphics);
     }
 
-    private void renderSlotBelowInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Slot slot) {
+    private void renderScreenAboveInternal(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        NeoFavoriteItemsFabricClient.logKeyStatesIfChanged();
+        drawEngine.beginFrame();
+        boolean bypassHeld = NeoFavoriteItemsFabricClient.isBypassKeyHeld();
+        boolean lockKeyHeld = NeoFavoriteItemsFabricClient.isLockOperationKeyHeld();
+        ClientContainerSlots.visibleWidgets(screen).forEach(widget -> {
+            SlotRenderTarget target = resolveWidgetTarget(widget);
+            if (target != null) {
+                OverlayProfile profile = resolveProfile(target, bypassHeld, lockKeyHeld);
+                if (profile != null) drawEngine.submit(target, profile, OverlayRenderPhase.ABOVE_ITEM);
+            }
+        });
+        drawEngine.render(graphics);
+    }
+
+    public static void renderSlotWidget(GuiGraphicsExtractor graphics, SlotWidget widget, OverlayRenderPhase phase) {
+        if (instance != null && widget.slot().isActive()) {
+            instance.renderSlotWidgetInternal(graphics, widget, phase);
+        }
+    }
+
+    private SlotRenderTarget resolveWidgetTarget(SlotWidget widget) {
+        Slot slot = widget.slot();
         var player = Minecraft.getInstance().player;
-        if (player == null || !FabricSlotResolver.isPlayerInventorySlot(slot, player)) return;
+        if (player == null || !FabricSlotResolver.isPlayerInventorySlot(slot, player)) return null;
         var logicalSlot = SlotMappingService.fromPlayerInventoryIndex(FabricSlotResolver.getPlayerInventoryIndex(slot));
-        if (logicalSlot.isEmpty()) return;
+        if (logicalSlot.isEmpty()) return null;
         boolean hasItem = FabricSlotResolver.hasItem(slot);
-        if (!isLockableSlot(logicalSlot.get(), hasItem) && !shouldRenderOverlay(logicalSlot.get())) return;
-        SlotRenderTarget target = SlotRenderTarget.standard(
-            logicalSlot.get(), hasItem, slot.x, slot.y
+        if (!isLockableSlot(logicalSlot.get(), hasItem) && !shouldRenderOverlay(logicalSlot.get())) return null;
+        return SlotRenderTarget.standard(
+            logicalSlot.get(), hasItem, widget.getX() + 1, widget.getY() + 1
         );
+    }
+
+    private void renderSlotWidgetInternal(GuiGraphicsExtractor graphics, SlotWidget widget, OverlayRenderPhase phase) {
+        SlotRenderTarget target = resolveWidgetTarget(widget);
+        if (target == null) return;
         OverlayProfile profile = resolveProfile(
             target,
             NeoFavoriteItemsFabricClient.isBypassKeyHeld(),
             NeoFavoriteItemsFabricClient.isLockOperationKeyHeld()
         );
-        if (profile != null) drawEngine.renderOne(graphics, target, profile, OverlayRenderPhase.BELOW_ITEM);
+        if (profile != null) drawEngine.renderOne(graphics, target, profile, phase);
     }
 
     public void renderHotbarOverlays(GuiGraphicsExtractor context) {
@@ -211,16 +173,6 @@ public class FabricOverlayRenderer extends OverlayRenderer {
             phase
         );
         drawEngine.render(graphics);
-    }
-
-    private int getScreenLeft(AbstractContainerScreen<?> screen) {
-        Integer value = ReflectionHelper.readIntField(screen, "leftPos");
-        return value == null ? 0 : value;
-    }
-
-    private int getScreenTop(AbstractContainerScreen<?> screen) {
-        Integer value = ReflectionHelper.readIntField(screen, "topPos");
-        return value == null ? 0 : value;
     }
 
 }

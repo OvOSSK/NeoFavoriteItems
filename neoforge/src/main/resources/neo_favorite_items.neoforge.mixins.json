@@ -10,6 +10,7 @@
   "client": [
     "AbstractContainerScreenMixin",
     "GuiMixin",
+    "SlotWidgetMixin",
     "GuiGraphicsMixin",
     "MinecraftMixin",
     "MouseHandlerMixin"

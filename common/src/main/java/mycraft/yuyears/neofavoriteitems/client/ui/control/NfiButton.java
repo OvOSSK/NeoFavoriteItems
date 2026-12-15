@@ -1,6 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.client.ui.control;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvas;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiCanvases;
 import mycraft.yuyears.neofavoriteitems.client.ui.NfiUiRenderer;
@@ -68,20 +68,22 @@ public final class NfiButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (plain) {
             NfiUiRenderer.centeredText(graphics, Minecraft.getInstance().font, getMessage(),
                 getX() + getWidth() / 2,
                 getY() + (getHeight() - Minecraft.getInstance().font.lineHeight) / 2 + 1,
-                NfiUiRenderer.controlTextColor(active || isHoveredOrFocused()));
+                NfiUiRenderer.controlTextColor(active || isHighlighted()));
             return;
         } else if (sectionHeader) {
             NfiUiRenderer.sectionHeader(graphics, Minecraft.getInstance().font, getMessage(),
-                getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), active);
+                getX(), getY(), getWidth(), getHeight(), isHighlighted(), active);
             return;
         } else if (embeddedDropdownTrigger) {
             NfiUiRenderer.dropdownTrigger(graphics, getX(), getY(), getWidth(), getHeight(),
-                isHoveredOrFocused(), active);
+                isHighlighted(), active);
             if (canvas == null) {
                 NfiCanvases.DROPDOWN.render(graphics, getX(), getY(), getWidth(), getHeight(),
                     NfiUiRenderer.controlTextColor(active));
@@ -92,20 +94,20 @@ public final class NfiButton extends Button {
             return;
         } else if (primaryTab) {
             NfiUiRenderer.primaryTab(graphics, getX(), getY(), getWidth(), getHeight(),
-                isHoveredOrFocused(), active, selected, firstSegment, lastSegment, tabGroupWidth);
+                isHighlighted(), active, selected, firstSegment, lastSegment, tabGroupWidth);
         } else if (segmentedTab) {
             NfiUiRenderer.segmentedTab(graphics, getX(), getY(), getWidth(), getHeight(),
-                isHoveredOrFocused(), active, selected, firstSegment, lastSegment, tabGroupWidth);
+                isHighlighted(), active, selected, firstSegment, lastSegment, tabGroupWidth);
         } else if (dropdown) {
             boolean triggerHovered = active && mouseX >= getX() + getWidth() - DROPDOWN_TRIGGER_WIDTH
                 && mouseX < getX() + getWidth() && mouseY >= getY() && mouseY < getY() + getHeight();
             NfiUiRenderer.control(graphics, getX(), getY(), getWidth(), getHeight(),
-                isHoveredOrFocused() && !triggerHovered, active, selected);
+                isHighlighted() && !triggerHovered, active, selected);
             NfiUiRenderer.dropdownTrigger(graphics, getX() + getWidth() - DROPDOWN_TRIGGER_WIDTH,
                 getY(), DROPDOWN_TRIGGER_WIDTH, getHeight(), triggerHovered, active);
         } else {
             NfiUiRenderer.control(graphics, getX(), getY(), getWidth(), getHeight(),
-                isHoveredOrFocused(), active, selected);
+                isHighlighted(), active, selected);
         }
         var font = Minecraft.getInstance().font;
         int textRight = getX() + getWidth() - Math.max(dropdown ? DROPDOWN_TRIGGER_WIDTH : 0, contentRightInset);
@@ -119,7 +121,7 @@ public final class NfiButton extends Button {
                 Math.max(1, textRight - getX() - 4), getHeight() - 4, contentColor);
         }
         graphics.disableScissor();
-        if (icon != null) graphics.blit(RenderPipelines.GUI_TEXTURED, icon, getX() + (getWidth() - 16) / 2, getY() + 2, 0, 0, 16, 16, 16, 16);
+        if (icon != null) graphics.blit(GuiPipeline.TEXTURED, icon, getX() + (getWidth() - 16) / 2, getY() + 2, 0, 0, 16, 16, 16, 16);
         if (dropdown) {
             NfiCanvases.DROPDOWN.render(graphics, getX() + getWidth() - DROPDOWN_TRIGGER_WIDTH,
                 getY(), DROPDOWN_TRIGGER_WIDTH, getHeight(), NfiUiRenderer.controlTextColor(active));

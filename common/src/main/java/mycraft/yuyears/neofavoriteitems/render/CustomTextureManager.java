@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsMod;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -66,7 +65,7 @@ public final class CustomTextureManager implements AutoCloseable {
     public synchronized Identifier resolve(String materialId) {
         ensureLoaded();
         Loaded texture = loaded.get(materialId);
-        return texture == null ? null : texture.location;
+        return texture == null ? null : texture.texture.id();
     }
 
     public synchronized TextureRegistry.TextureMetadata metadata(Identifier texture) {
@@ -108,9 +107,7 @@ public final class CustomTextureManager implements AutoCloseable {
     }
 
     private boolean load(CustomAssetEntry entry) {
-        NativeImage image = null;
-        try {
-            image = readImage(entry);
+        try (NativeImage image = readImage(entry)) {
             int width = image.getWidth();
             int height = image.getHeight();
             if (width > TextureRegistry.MAX_TEXTURE_DIMENSION || height > TextureRegistry.MAX_TEXTURE_DIMENSION
@@ -118,14 +115,12 @@ public final class CustomTextureManager implements AutoCloseable {
                 throw new IOException("image exceeds 1024px/1048576px limits: " + width + "x" + height);
             }
             Identifier location = locationFor(entry.id());
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
-            image = null;
-            Loaded loadedTexture = new Loaded(entry, location, new TextureRegistry.TextureMetadata(width, height));
+            var texture = GeneratedOverlayTexture.register(location, image);
+            Loaded loadedTexture = new Loaded(entry, texture, new TextureRegistry.TextureMetadata(width, height));
             loaded.put(entry.id(), loadedTexture);
             entriesByTexture.put(location, entry);
             return true;
         } catch (IOException | RuntimeException exception) {
-            if (image != null) image.close();
             DebugLogger.warn("Custom texture rejected: file={} error={}", entry.fileName(), exception.toString());
             return false;
         }
@@ -157,8 +152,8 @@ public final class CustomTextureManager implements AutoCloseable {
     private void release(String id) {
         Loaded removed = loaded.remove(id);
         if (removed == null) return;
-        entriesByTexture.remove(removed.location);
-        Minecraft.getInstance().getTextureManager().release(removed.location);
+        entriesByTexture.remove(removed.texture.id());
+        removed.texture.close();
     }
 
     private void releaseAll() {
@@ -184,6 +179,6 @@ public final class CustomTextureManager implements AutoCloseable {
     public record RefreshResult(List<CustomAssetEntry> entries, List<String> loaded,
                                 List<String> removed, List<String> rejected) {}
 
-    private record Loaded(CustomAssetEntry entry, Identifier location,
+    private record Loaded(CustomAssetEntry entry, GeneratedOverlayTexture texture,
                           TextureRegistry.TextureMetadata metadata) {}
 }

@@ -93,7 +93,7 @@ public final class NfiColorPicker {
         }
         for (int i = popupWidgets.size() - 1; i >= 0; i--) {
             AbstractWidget widget = popupWidgets.get(i);
-            if (widget.visible && widget.mouseClicked(event, doubleClick)) { activePopupWidget = widget; return true; }
+            if (widget.isVisible() && widget.mouseClicked(event, doubleClick)) { activePopupWidget = widget; return true; }
         }
         if (mouseX < group.x() - 10 || mouseX > group.x() + hexField.getWidth() + 10
             || mouseY < popupTop || mouseY > popupTop + POPUP_HEIGHT) cancel();
@@ -141,19 +141,19 @@ public final class NfiColorPicker {
         NfiUiRenderer.panel(graphics, group.x() - 10, popupTop, Math.max(170, hexField.getWidth() + 20), POPUP_HEIGHT);
         var font = net.minecraft.client.Minecraft.getInstance().font;
         NfiUiRenderer.text(graphics, font, Component.translatable("screen.neo_favorite_items.color_picker"), group.x(), popupTop + 3, textColor);
-        svPicker.extractRenderState(graphics, mouseX, mouseY, delta);
-        rgbFields.forEach(f -> f.extractRenderState(graphics, mouseX, mouseY, delta));
+        svPicker.extractRenderState(graphics);
+        rgbFields.forEach(f -> f.extractRenderState(graphics));
         int previewX = group.x() + 126;
         for (int px = 0; px < 40; px += 4) for (int py = 0; py < 20; py += 4) {
             int cell = (((px / 4) + (py / 4)) & 1) == 0 ? 0xFFD0D0D0 : 0xFF888888;
             graphics.fill(previewX + px, popupTop + 20 + py, previewX + px + 4, popupTop + 24 + py, cell);
         }
         graphics.fill(previewX, popupTop + 20, previewX + 40, popupTop + 40, draftColor);
-        sliders.forEach(s -> s.extractRenderState(graphics, mouseX, mouseY, delta));
-        hexField.extractRenderState(graphics, mouseX, mouseY, delta);
-        applyButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        cancelButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        defaultButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        sliders.forEach(s -> s.extractRenderState(graphics));
+        hexField.extractRenderState(graphics);
+        applyButton.extractRenderState(graphics);
+        cancelButton.extractRenderState(graphics);
+        defaultButton.extractRenderState(graphics);
     }
 
     private NfiSlider channelSlider(int channel, String label, double min, double max) {
@@ -165,7 +165,7 @@ public final class NfiColorPicker {
         return gradient ? new GradientSlider(0, 0, 100, 18, min, max, b, label)
             : new NfiSlider(0, 0, 100, 18, min, max, b, v -> Component.literal(label + ": " + Math.round(v)));
     }
-    private void setOpen(boolean value) { open = value; if (open) { originalColor = binding.get(); draftColor = originalColor; syncDraftControls(); } popupWidgets.forEach(w -> w.visible = open); }
+    private void setOpen(boolean value) { open = value; if (open) { originalColor = binding.get(); draftColor = originalColor; syncDraftControls(); } popupWidgets.forEach(w -> w.setVisible(open)); }
     private void setDraft(int value) { draftColor = value; syncDraftControls(); }
     private void commit() { binding.set(draftColor); setOpen(false); colorButton.syncFromBinding(); }
     private void cancel() { if (open) { draftColor = originalColor; setOpen(false); } }
@@ -186,8 +186,8 @@ public final class NfiColorPicker {
             super(x, y, width, height, min, max, binding, v -> Component.literal(label + ": " + Math.round(v)));
             this.label = label;
         }
-        @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             int w = getWidth();
             int baseRgb = java.awt.Color.HSBtoRGB((float) (hsv(draftColor, 0) / 360.0),
                 (float) (hsv(draftColor, 1) / 100.0), (float) (hsv(draftColor, 2) / 100.0)) & 0x00FFFFFF;
@@ -207,7 +207,7 @@ public final class NfiColorPicker {
                 }
             }
             int thumbX = getX() + 5 + (int) Math.round(value * Math.max(0, w - 16));
-            NfiUiRenderer.control(graphics, thumbX, getY() + 5, 6, getHeight() - 10, isHoveredOrFocused(), active, false);
+            NfiUiRenderer.control(graphics, thumbX, getY() + 5, 6, getHeight() - 10, isHighlighted(), active, false);
             if (label.equals("A")) {
                 var font = net.minecraft.client.Minecraft.getInstance().font;
                 NfiUiRenderer.centeredText(graphics, font,
@@ -222,7 +222,7 @@ public final class NfiColorPicker {
     private final class SvPicker extends AbstractWidget {
         private boolean dragging;
         SvPicker(int x, int y, int width, int height) { super(x, y, width, height, Component.empty()); visible = false; }
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             float hue = (float) (hsv(draftColor, 0) / 360.0);
             for (int px = 0; px < getWidth(); px += 4) for (int py = 0; py < getHeight(); py += 4) {
                 float s = getWidth() <= 1 ? 0 : (float) px / (getWidth() - 1);

@@ -9,6 +9,7 @@
     "CreativeModeInventoryScreenMixin",
     "CreativeSlotWrapperAccessor",
     "GuiMixin",
+    "SlotWidgetMixin",
     "GuiGraphicsMixin",
     "KeyMappingAccessor",
     "MinecraftMixin"

@@ -13,7 +13,7 @@
     "ServerGamePacketListenerImplMixin",
     "SlotMixin"
   ],
-  "client": [],
+  "client": ["ContainerSlotGroupsAccessor"],
   "server": [],
   "injectors": {
     "defaultRequire": 1

@@ -1,14 +1,13 @@
 package mycraft.yuyears.neofavoriteitems.render;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
-import java.util.HashSet;
-import java.util.Set;
 import com.mojang.blaze3d.platform.NativeImage;
 import mycraft.yuyears.neofavoriteitems.DebugLogger;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -19,7 +18,7 @@ public final class TintedTextureRegistry {
     private static final int GAMUT_SEARCH_STEPS = 7;
     private static final double[] LINEAR_SRGB = createLinearSrgbLut();
     private final Map<Key, Identifier> textures = new LinkedHashMap<>(16, 0.75f, true);
-    private final Set<Identifier> generatedTextures = new HashSet<>();
+    private final Map<Identifier, GeneratedOverlayTexture> generatedTextures = new HashMap<>();
     private ResourceManager resourceManager;
 
     public Identifier resolve(Identifier source, int color) {
@@ -43,8 +42,7 @@ public final class TintedTextureRegistry {
     }
 
     public void clear() {
-        var textureManager = Minecraft.getInstance().getTextureManager();
-        generatedTextures.forEach(textureManager::release);
+        generatedTextures.values().forEach(GeneratedOverlayTexture::close);
         textures.clear();
         generatedTextures.clear();
         resourceManager = null;
@@ -67,18 +65,19 @@ public final class TintedTextureRegistry {
                         source.getWidth(), source.getHeight());
                     return key.source;
                 }
-                NativeImage tinted = new NativeImage(source.getWidth(), source.getHeight(), false);
-                int[] tintLut = key.mode == OverlayColorMode.TINT ? createTintLut(key.rgb) : null;
-                for (int y = 0; y < source.getHeight(); y++) {
-                    for (int x = 0; x < source.getWidth(); x++) {
-                        int pixel = Integer.reverseBytes(Integer.rotateLeft(source.getPixel(x, y), 8));
-                        tinted.setPixelABGR(x, y, transformPixel(pixel, key.rgb, key.mode, tintLut));
-                    }
-                }
                 Identifier generated = Identifier.fromNamespaceAndPath("neo_favorite_items",
-                    "dynamic/tint/" + Integer.toUnsignedString(key.hashCode(), 36));
-                Minecraft.getInstance().getTextureManager().register(generated, new DynamicTexture(generated::toString, tinted));
-                generatedTextures.add(generated);
+                    "dynamic/tint/" + key.mode.name().toLowerCase(Locale.ROOT) + "/"
+                        + Integer.toHexString(key.rgb) + "/" + key.source.getNamespace() + "/" + key.source.getPath());
+                try (NativeImage tinted = new NativeImage(source.getWidth(), source.getHeight(), false)) {
+                    int[] tintLut = key.mode == OverlayColorMode.TINT ? createTintLut(key.rgb) : null;
+                    for (int y = 0; y < source.getHeight(); y++) {
+                        for (int x = 0; x < source.getWidth(); x++) {
+                            int pixel = Integer.reverseBytes(Integer.rotateLeft(source.getPixel(x, y), 8));
+                            tinted.setPixelABGR(x, y, transformPixel(pixel, key.rgb, key.mode, tintLut));
+                        }
+                    }
+                    generatedTextures.put(generated, GeneratedOverlayTexture.register(generated, tinted));
+                }
                 return generated;
             }
         } catch (IOException | RuntimeException exception) {
@@ -93,9 +92,8 @@ public final class TintedTextureRegistry {
         var iterator = textures.entrySet().iterator();
         Identifier texture = iterator.next().getValue();
         iterator.remove();
-        if (generatedTextures.remove(texture)) {
-            Minecraft.getInstance().getTextureManager().release(texture);
-        }
+        GeneratedOverlayTexture generated = generatedTextures.remove(texture);
+        if (generated != null) generated.close();
     }
 
     static int transformPixel(int abgr, int rgb, OverlayColorMode mode) {

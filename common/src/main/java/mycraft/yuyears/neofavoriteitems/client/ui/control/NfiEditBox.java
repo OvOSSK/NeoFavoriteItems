@@ -7,7 +7,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public final class NfiEditBox extends EditBox {
     private final Font font;
@@ -24,13 +23,13 @@ public final class NfiEditBox extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
         int width = getWidth();
         int height = getHeight();
         int textColor = NfiUiRenderer.controlTextColor(isActive());
-        NfiUiRenderer.control(graphics, x, y, width, height, isHoveredOrFocused(), isActive(), false);
+        NfiUiRenderer.control(graphics, x, y, width, height, isHighlighted(), isActive(), false);
         if (leadingCanvas != null) {
             leadingCanvas.render(graphics, x + 2, y + 2, leadingCanvasWidth, height - 4, textColor);
         }
@@ -39,7 +38,7 @@ public final class NfiEditBox extends EditBox {
         int contentY = y + (height - font.lineHeight) / 2 + 1;
         int contentWidth = getInnerWidth();
         String value = getValue();
-        displayPosition = Mth.clamp(displayPosition, 0, value.length());
+        displayPosition = Math.clamp(displayPosition, 0, value.length());
         String visible = font.plainSubstrByWidth(value.substring(displayPosition), contentWidth);
         int visibleEnd = displayPosition + visible.length();
 
@@ -71,7 +70,7 @@ public final class NfiEditBox extends EditBox {
     @Override
     public void setHighlightPos(int position) {
         super.setHighlightPos(position);
-        highlightPosition = Mth.clamp(position, 0, getValue().length());
+        highlightPosition = Math.clamp(position, 0, getValue().length());
         scrollTo(highlightPosition);
     }
 
@@ -100,7 +99,7 @@ public final class NfiEditBox extends EditBox {
         } else if (position <= displayPosition) {
             displayPosition -= displayPosition - position;
         }
-        displayPosition = Mth.clamp(displayPosition, 0, value.length());
+        displayPosition = Math.clamp(displayPosition, 0, value.length());
     }
 
     private void renderSelection(GuiGraphicsExtractor graphics, int x, int y, String visible, int visibleEnd) {

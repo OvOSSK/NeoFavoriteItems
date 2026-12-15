@@ -1,7 +1,7 @@
 package mycraft.yuyears.neofavoriteitems.render.pipeline;
 
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import mycraft.yuyears.neofavoriteitems.render.OverlayProfile;
 import mycraft.yuyears.neofavoriteitems.render.OverlayColorMode;
 import mycraft.yuyears.neofavoriteitems.render.SlotRenderTarget;
@@ -121,7 +121,7 @@ public final class OverlayDrawEngine {
             : sourceTexture;
         int color = applyOpacity(command.color(), command.opacity());
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED, texture,
+            GuiPipeline.TEXTURED, texture,
             command.x(), command.y(), 0.0f, 0.0f,
             command.width(), command.height(),
             size.width(), size.height(), size.width(), size.height(),

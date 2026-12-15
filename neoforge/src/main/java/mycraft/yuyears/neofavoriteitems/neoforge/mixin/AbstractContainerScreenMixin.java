@@ -10,6 +10,7 @@ import mycraft.yuyears.neofavoriteitems.neoforge.NeoForgeSlotInteractionHandler;
 import mycraft.yuyears.neofavoriteitems.neoforge.NeoForgeSlotResolver;
 import mycraft.yuyears.neofavoriteitems.neoforge.render.NeoForgeOverlayRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -21,19 +22,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
+    @Inject(method = "extractSlots", at = @At("RETURN"))
+    private void neoFavoriteItems$renderAboveItems(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        NeoForgeOverlayRenderer.renderScreenAbove((AbstractContainerScreen<?>) (Object) this, graphics);
+    }
+
     @Inject(method = "removed", at = @At("HEAD"))
     private void neoFavoriteItems$clearBypassOnClose(CallbackInfo ci) {
         NeoFavoriteItemsNeoForge.ClientEventHandler.onContainerScreenClosed();
-    }
-
-    @Inject(method = "extractSlot", at = @At("HEAD"))
-    private void neoFavoriteItems$renderBelowItem(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        NeoForgeOverlayRenderer.renderSlotBelow((AbstractContainerScreen<?>)(Object)this, graphics, slot);
-    }
-
-    @Inject(method = "extractTooltip", at = @At("HEAD"))
-    private void neoFavoriteItems$renderAboveItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
-        NeoForgeOverlayRenderer.renderScreenAbove((AbstractContainerScreen<?>)(Object)this, graphics);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -66,8 +62,9 @@ public abstract class AbstractContainerScreenMixin {
         }
     }
 
-    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
-    private void neoFavoriteItems$guardFavoriteSlot(Slot slot, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+    @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
+    private void neoFavoriteItems$guardFavoriteSlot(SlotWidget widget, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+        Slot slot = widget == null ? null : widget.slot();
         DebugLogger.debug(
             "NeoForge slotClicked: slotNull={} slotId={} button={} clickType={} lockOperation={} bypass={}",
             slot == null,

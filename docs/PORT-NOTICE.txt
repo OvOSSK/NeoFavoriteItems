@@ -1,5 +1,5 @@
 Neo Favorite Items
-Minecraft Java Edition 26.3 community port / Minecraft Java 版 26.3 社区移植版
+Minecraft Java Edition 26.4 community port / Minecraft Java 版 26.4 社区移植版
 
 The original mod was developed by Yuyears and the upstream contributors.
 原模组由 Yuyears 及上游贡献者开发。
@@ -30,6 +30,16 @@ OvOSSK limited the bypass key to inventory and container screens on
 OvOSSK 于 2026-12-02 将旁路键限制在物品栏和容器界面内，随
 26.3 移植版 0.0.2.3 发布。
 
+OvOSSK added locked-slot protection for Tweakeroo automatic tool
+switching on 2026-12-06 in the 26.3 development branch.
+OvOSSK 于 2026-12-06 在 26.3 开发分支加入 Tweakeroo 自动切换工具的锁定槽保护。
+
+OvOSSK ported the complete 26.3 development branch to Minecraft Java
+Edition 26.4 on 2026-12-15, carrying forward the prior fixes and
+adapting the interfaces for Fabric and NeoForge.
+OvOSSK 于 2026-12-15 将完整的 26.3 开发分支移植至 Minecraft Java 版 26.4，
+保留先前修复并适配 Fabric 和 NeoForge 的游戏接口。
+
 The original attribution and license are retained. The port modifications
 are distributed under the GNU General Public License, version 3.
 本移植版保留原作者署名及许可证，移植修改按 GNU 通用公共许可证第 3 版分发。
@@ -38,4 +48,4 @@ License text / 许可证正文
 LICENSE
 
 Corresponding source and build scripts / 对应源代码与构建脚本
-https://github.com/OvOSSK/NeoFavoriteItems/tree/v26.3-0.0.2.3
+https://github.com/OvOSSK/NeoFavoriteItems/tree/v26.4-0.0.2.5

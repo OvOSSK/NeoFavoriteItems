@@ -150,7 +150,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // Keep world view sharp; this screen draws its own bounded panel.
     }
 
@@ -246,7 +246,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             Component.translatable("screen.neo_favorite_items.cancel"), ignored -> onClose()));
         keepDraftButton = new NfiButton(contentLeft + contentWidth - 90, height - 50, 80, 16,
             Component.translatable("screen.neo_favorite_items.keep_draft"), ignored -> keepDraft());
-        keepDraftButton.visible = false;
+        keepDraftButton.setVisible(false);
         addRenderableWidget(keepDraftButton);
         if (configPage == ConfigPage.RENDERING) refreshAssets();
         syncControls();
@@ -960,7 +960,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
         }
         for (LayerControlSet controls : layerControls.values()) {
             NfiDropdown<String> material = controls.material();
-            if (material != null && material.button().visible && material.button().active
+            if (material != null && material.button().isVisible() && material.button().active
                 && material.button().isMouseOver(mouseX, mouseY)) {
                 // Handle trigger explicitly; relying on Screen widget dispatch can
                 // miss composite dropdowns after nested reflow.
@@ -973,7 +973,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
             return true;
             }
         }
-        if (feedbackSoundControl != null && feedbackSoundControl.trigger().visible && feedbackSoundControl.trigger().active
+        if (feedbackSoundControl != null && feedbackSoundControl.trigger().isVisible() && feedbackSoundControl.trigger().active
             && feedbackSoundControl.mouseClicked(event, doubleClick)) {
             dropdownCapturedMouse = feedbackSoundControl.isOpen();
             if (materialControl != null) materialControl.close();
@@ -1122,7 +1122,10 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.deltaTracker().getRealtimeDeltaTicks();
         NfiUiRenderer.setTheme(theme);
         extractBlurredBackground(graphics);
         boolean stateRequiresRebuild = rebuildRequested;
@@ -1160,7 +1163,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
                 contentLeft + 12, height - 44, 0xFFFFC857);
         }
         if (keepDraftButton != null) {
-            keepDraftButton.visible = ConfigManager.getInstance().isExternalChangeDetected();
+            keepDraftButton.setVisible(ConfigManager.getInstance().isExternalChangeDetected());
         }
         NfiUiRenderer.divider(graphics, contentLeft + 10, configTop - 5, contentWidth - 20);
         configPanel.renderLabels(graphics, font, theme.text);
@@ -1168,8 +1171,11 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
         boolean dropdownOpen = layerControls.values().stream().map(LayerControlSet::material)
             .filter(java.util.Objects::nonNull).anyMatch(NfiDropdown::isOpen)
             || feedbackSoundControl != null && feedbackSoundControl.isOpen();
-        super.extractRenderState(graphics, dropdownOpen ? Integer.MIN_VALUE : mouseX,
-            dropdownOpen ? Integer.MIN_VALUE : mouseY, delta);
+        if (dropdownOpen) {
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
         layerControls.values().stream().map(LayerControlSet::material)
             .filter(java.util.Objects::nonNull).filter(NfiDropdown::isOpen)
             .forEach(control -> control.renderPopup(graphics, mouseX, mouseY, delta));
@@ -1203,7 +1209,7 @@ public final class NeoFavoriteItemsConfigScreen extends Screen {
         if (!soundPreviewReady(lastSoundPreviewAt, now)) return;
         Identifier id = Identifier.tryParse(soundId);
         if (id == null) return;
-        BuiltInRegistries.SOUND_EVENT.getOptional(id).ifPresent(sound -> {
+        BuiltInRegistries.SOUND_EVENT.get(id).ifPresent(sound -> {
             stopSoundPreview();
             lastSoundPreviewAt = now;
             lastSoundPreview = SimpleSoundInstance.forUI(

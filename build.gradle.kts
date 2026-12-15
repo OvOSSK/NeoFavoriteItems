@@ -1,7 +1,7 @@
 plugins {
     java
-    id("net.fabricmc.fabric-loom") version "1.18.2" apply false
-    id("net.neoforged.moddev") version "2.0.148" apply false
+    id("net.fabricmc.fabric-loom") version "1.19.7" apply false
+    id("net.neoforged.moddev") version "2.0.150" apply false
 }
 
 val buildNumber = providers.gradleProperty("build_number").get()

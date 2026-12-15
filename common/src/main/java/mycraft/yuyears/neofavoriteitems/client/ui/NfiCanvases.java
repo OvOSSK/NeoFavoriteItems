@@ -1,6 +1,6 @@
 package mycraft.yuyears.neofavoriteitems.client.ui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Shared canvas drawings. Each shape has one immutable cached instance. */
@@ -27,7 +27,7 @@ public final class NfiCanvases {
     private static void drawDropdown(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                      int x, int y, int width, int height, int color) {
         int size = Math.max(1, Math.min(width, height) - 8);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, DROPDOWN_TEXTURE, x + (width - size) / 2, y + (height - size) / 2,
+        graphics.blit(GuiPipeline.TEXTURED, DROPDOWN_TEXTURE, x + (width - size) / 2, y + (height - size) / 2,
             0, 0, size, size, size, size);
     }
 

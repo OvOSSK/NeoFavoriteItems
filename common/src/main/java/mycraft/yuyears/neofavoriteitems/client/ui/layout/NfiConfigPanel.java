@@ -148,7 +148,7 @@ public final class NfiConfigPanel {
         // Hide every widget in old tree, not only section headers, to prevent one-frame ghost tree.
         for (NfiConfigRow row : rows) {
             for (var widget : row.widgets()) {
-                widget.visible = false;
+                widget.setVisible(false);
             }
         }
         sections.forEach(NfiConfigPanel::hideSectionHeaders);
@@ -156,8 +156,8 @@ public final class NfiConfigPanel {
 
     /** Temporary diagnostic snapshot; removed after ghost-widget root cause is confirmed. */
     public String diagnosticSnapshot() {
-        long visibleHeaders = sectionHeaders().stream().filter(w -> w.visible).count();
-        long visibleRows = rows.stream().flatMap(r -> r.widgets().stream()).filter(w -> w.visible).count();
+        long visibleHeaders = sectionHeaders().stream().filter(w -> w.isVisible()).count();
+        long visibleRows = rows.stream().flatMap(r -> r.widgets().stream()).filter(w -> w.isVisible()).count();
         var entries = layoutEntries().stream()
             .filter(NfiConfigLayout.Entry::visible)
             .map(e -> (e.node() instanceof NfiConfigSection s ? "S:" + s.stableKey() : "R")
@@ -283,24 +283,24 @@ public final class NfiConfigPanel {
 
     private void refreshVisibility() {
         // First hide every widget; collapsed ancestors are intentionally absent from layout entries.
-        rows.forEach(row -> row.widgets().forEach(widget -> widget.visible = false));
+        rows.forEach(row -> row.widgets().forEach(widget -> widget.setVisible(false)));
         rootNodes.forEach(node -> hideSectionHeaders(node));
         for (NfiConfigLayout.Entry entry : layoutEntries()) {
             if (entry.node() instanceof NfiConfigSection section) {
                 // Entry visibility is authoritative: includes viewport and collapsed ancestors.
                 boolean headerVisible = entry.visible();
-                section.header().visible = headerVisible;
-                if (section.trailingWidget() != null) section.trailingWidget().visible = headerVisible;
+                section.header().setVisible(headerVisible);
+                if (section.trailingWidget() != null) section.trailingWidget().setVisible(headerVisible);
             } else if (entry.node() instanceof NfiConfigRowNode row) {
-                row.row().widgets().forEach(widget -> widget.visible = entry.visible());
+                row.row().widgets().forEach(widget -> widget.setVisible(entry.visible()));
             }
         }
     }
 
     private static void hideSectionHeaders(NfiConfigNode node) {
         if (node instanceof NfiConfigSection section) {
-            section.header().visible = false;
-            if (section.trailingWidget() != null) section.trailingWidget().visible = false;
+            section.header().setVisible(false);
+            if (section.trailingWidget() != null) section.trailingWidget().setVisible(false);
             section.childSections().forEach(NfiConfigPanel::hideSectionHeaders);
         }
     }

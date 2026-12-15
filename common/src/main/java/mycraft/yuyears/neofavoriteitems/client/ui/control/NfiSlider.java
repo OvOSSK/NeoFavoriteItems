@@ -45,8 +45,8 @@ public class NfiSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        NfiUiRenderer.slider(graphics, getX(), getY(), getWidth(), getHeight(), value, isHoveredOrFocused(), active);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        NfiUiRenderer.slider(graphics, getX(), getY(), getWidth(), getHeight(), value, isHighlighted(), active);
         var font = Minecraft.getInstance().font;
         graphics.enableScissor(getX() + 2, getY(), getX() + getWidth() - 2, getY() + getHeight());
         NfiUiRenderer.centeredText(graphics, font, getMessage(), getX() + getWidth() / 2,

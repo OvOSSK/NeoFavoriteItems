@@ -10,6 +10,7 @@ import mycraft.yuyears.neofavoriteitems.neoforge.NeoForgeSlotInteractionHandler;
 import mycraft.yuyears.neofavoriteitems.neoforge.NeoForgeSlotResolver;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -59,12 +60,13 @@ public abstract class SophisticatedStorageScreenCompatMixin {
     }
 
     @Inject(
-        method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+        method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V",
         at = @At("HEAD"),
         cancellable = true,
         require = 0
     )
-    private void neoFavoriteItems$guardSophisticatedSlotClick(Slot slot, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+    private void neoFavoriteItems$guardSophisticatedSlotClick(SlotWidget widget, int slotId, int button, ContainerInput clickType, CallbackInfo ci) {
+        Slot slot = widget == null ? null : widget.slot();
         DebugLogger.debug(
             "NeoForge Sophisticated slotClicked: slotNull={} slotId={} button={} clickType={} lockOperation={} bypass={}",
             slot == null,

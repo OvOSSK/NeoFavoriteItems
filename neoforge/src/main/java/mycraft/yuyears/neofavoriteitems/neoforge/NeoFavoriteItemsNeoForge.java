@@ -26,9 +26,9 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -56,7 +56,7 @@ public class NeoFavoriteItemsNeoForge {
             ClientEventHandler clientHandler = new ClientEventHandler();
             modBus.addListener(clientHandler::onRegisterKeyMappings);
             modBus.addListener(clientHandler::onClientSetup);
-            modBus.addListener(clientHandler::onRegisterGuiLayers);
+            modBus.addListener(clientHandler::onRegisterHudLayers);
             NeoForge.EVENT_BUS.register(clientHandler);
         }
         
@@ -164,11 +164,11 @@ public class NeoFavoriteItemsNeoForge {
             overlayRenderer = new NeoForgeOverlayRenderer();
         }
 
-        public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        public void onRegisterHudLayers(RegisterHudLayersEvent event) {
             event.registerAbove(
-                VanillaGuiLayers.HOTBAR,
+                VanillaHudLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(NeoFavoriteItemsMod.MOD_ID, "hotbar_favorites"),
-                (guiGraphics, deltaTracker) -> {
+                guiGraphics -> {
                     if (overlayRenderer != null) {
                         overlayRenderer.renderHotbarOverlays(guiGraphics);
                     }
